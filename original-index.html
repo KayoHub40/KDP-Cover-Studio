@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KDP Cover Calculator - Free Amazon Paperback &amp; Hardcover Cover Template Calculator</title>
+<meta name="description" content="Calculate Amazon KDP book cover dimensions, spine width, bleed, and safe margins. Generate downloadable paperback and hardcover cover templates for self-publishing.">
+<meta name="theme-color" content="#6D4AFF">
+<link rel="canonical" href="https://example.com/kdp-cover-studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KDP Cover Studio">
+<meta property="og:title" content="KDP Cover Calculator - Free Amazon Paperback &amp; Hardcover Cover Template Calculator">
+<meta property="og:description" content="Calculate Amazon KDP book cover dimensions, spine width, bleed, and safe margins. Download SVG, PNG and PDF cover templates.">
+<meta property="og:url" content="https://example.com/kdp-cover-studio/">
+<meta property="og:image" content="https://example.com/kdp-cover-studio/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KDP Cover Calculator - Free Amazon Paperback &amp; Hardcover Cover Template Calculator">
+<meta name="twitter:description" content="Accurate KDP spine width, bleed, safe margins and downloadable cover templates. Free tool for self-publishers.">
+<meta name="twitter:image" content="https://example.com/kdp-cover-studio/og-cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How is KDP paperback spine width calculated?","acceptedAnswer":{"@type":"Answer","text":"Spine width = page count x paper thickness per page. KDP uses 0.002252 in for black and white on white paper, 0.0025 in for black and white on cream paper, 0.002252 in for standard color and 0.002347 in for premium color."}},
+{"@type":"Question","name":"How much bleed does a KDP cover need?","acceptedAnswer":{"@type":"Answer","text":"Paperback covers need 0.125 in (3.2 mm) of bleed on the top, bottom and both outside edges. Hardcover covers use a 15 mm (0.591 in) case wrap instead of bleed."}},
+{"@type":"Question","name":"When can I put text on the spine?","acceptedAnswer":{"@type":"Answer","text":"KDP only prints spine text on books with more than 79 pages, and the text must sit at least 0.0625 in from each spine edge."}},
+{"@type":"Question","name":"What page counts does KDP hardcover support?","acceptedAnswer":{"@type":"Answer","text":"KDP hardcover supports 75 to 550 pages in five trim sizes: 5.5 x 8.5, 6 x 9, 6.14 x 9.21, 7 x 10 and 8.25 x 11 inches."}},
+{"@type":"Question","name":"Are these calculations officially verified?","acceptedAnswer":{"@type":"Answer","text":"Paperback formulas follow KDP's published cover help pages. Hardcover dimensions are built from KDP's published wrap, hinge and board allowances and should be confirmed against KDP's own cover calculator before printing."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"KDP Cover Studio","applicationCategory":"DesignApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free Amazon KDP paperback and hardcover cover dimension calculator with spine width, bleed, safe margin and downloadable templates."}
+</script>
+<style>
+/* ============ DESIGN SYSTEM : prepress make-ready sheet ============ */
+:root{
+  --primary:#6D4AFF; --secondary:#8B5CF6; --accent:#14B8A6;
+  --bg:#F8FAFC; --card:#FFFFFF; --text:#172033; --muted:#64748B; --border:#E2E8F0;
+  --grid:rgba(109,74,255,.07); --ink:#172033;
+  --bleed:#EF4444; --trim:#2563EB; --safe:#16A34A; --barcode:#94A3B8; --spine:#6D4AFF;
+  --shadow:0 1px 2px rgba(23,32,51,.04),0 8px 24px -12px rgba(23,32,51,.18);
+  --shadow-lg:0 2px 4px rgba(23,32,51,.04),0 24px 48px -24px rgba(23,32,51,.28);
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0D1117; --card:#151B26; --text:#E8EDF7; --muted:#93A1B8; --border:#263041;
+  --grid:rgba(139,92,246,.10); --ink:#E8EDF7;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 24px 48px -24px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1240px,92vw);margin-inline:auto}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lbl{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.sheet{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:34px 34px}
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-in{display:flex;align-items:center;gap:20px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.02rem}
+.brand .mark{width:32px;height:32px;flex:none;border-radius:9px;background:linear-gradient(140deg,var(--primary),var(--secondary));display:grid;place-items:center;box-shadow:0 6px 16px -8px var(--primary)}
+.brand small{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.nav-links{display:flex;gap:4px;margin-left:14px}
+.nav-links a{padding:8px 12px;border-radius:9px;font-size:.9rem;font-weight:600;color:var(--muted);transition:.18s}
+.nav-links a:hover{color:var(--text);background:color-mix(in srgb,var(--primary) 9%,transparent)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.sel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:.78rem;font-weight:500;cursor:pointer;transition:.18s}
+.sel:hover{border-color:var(--primary)}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:.18s;color:var(--text)}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-weight:700;font-size:.9rem;padding:11px 20px;border-radius:11px;transition:.2s;letter-spacing:-.01em}
+.btn-grad{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 10px 22px -12px var(--primary)}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px var(--primary)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:8px 14px;font-size:.82rem;border-radius:9px}
+.burger{display:none}
+.mobile-menu{display:none;border-top:1px solid var(--border);background:var(--card);padding:12px 0 18px}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:12px 4%;font-weight:600;border-bottom:1px solid var(--border)}
+/* ---------- HERO ---------- */
+.hero{position:relative;padding:74px 0 60px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+h1.display{font-size:clamp(2.3rem,5.4vw,4.2rem);font-weight:800;line-height:1.03;letter-spacing:-.035em;margin:16px 0 18px}
+h1.display em{font-style:normal;background:linear-gradient(120deg,var(--primary),var(--secondary) 60%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:clamp(1rem,1.3vw,1.12rem);color:var(--muted);max-width:56ch;margin:0 0 28px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:38px;border-top:1px solid var(--border);padding-top:20px}
+.trust div{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;gap:7px;align-items:flex-start;line-height:1.35}
+.trust svg{flex:none;margin-top:1px;color:var(--accent)}
+.hero-art{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-lg)}
+.hero-art::before,.hero-art::after{content:"+";position:absolute;font-family:var(--mono);color:var(--primary);opacity:.5;font-size:15px}
+.hero-art::before{top:7px;left:9px}.hero-art::after{bottom:7px;right:9px}
+/* ---------- SECTION HEADERS ---------- */
+.sec{padding:74px 0}
+.sec-head{display:flex;align-items:center;gap:18px;margin-bottom:34px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;color:var(--primary);font-weight:600;padding:5px 9px;border:1px solid color-mix(in srgb,var(--primary) 40%,transparent);border-radius:6px;flex:none}
+.sec-head h2{font-size:clamp(1.55rem,3vw,2.3rem);font-weight:800;letter-spacing:-.028em;margin:0;min-width:0}
+.sec-rule{flex:1;height:1px;background:var(--border);min-width:20px}
+.sec-head p{margin:0;max-width:44ch;font-size:.9rem;color:var(--muted);flex:none;max-width:38ch}
+/* ---------- PANELS ---------- */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.console{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:0;overflow:hidden}
+.console .cfg{padding:26px;border-right:1px solid var(--border);min-width:0}
+.console .view{padding:26px;min-width:0;background:color-mix(in srgb,var(--border) 22%,transparent)}
+.field{margin-bottom:20px}
+.field > label,.flabel{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:9px}
+.hint{font-size:.76rem;color:var(--muted);margin-top:7px;line-height:1.5}
+.input,select.input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:11px 13px;font-family:var(--mono);font-size:.92rem;font-weight:500;transition:.18s;appearance:none}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent);background:var(--card)}
+select.input{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;cursor:pointer}
+.seg{display:grid;gap:9px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.2s;text-align:left;display:block}
+.opt:hover{border-color:color-mix(in srgb,var(--primary) 55%,var(--border));transform:translateY(-1px)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .t{font-weight:700;font-size:.9rem;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.opt .d{font-size:.74rem;color:var(--muted);margin-top:4px;line-height:1.45}
+.opt.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 7%,var(--card));box-shadow:0 8px 20px -16px var(--primary)}
+.opt.on .t{color:var(--primary)}
+.opt .dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex:none}
+.opt.on .dot{background:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.stepper{display:flex;align-items:stretch;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.stepper button{width:44px;background:var(--card);border:none;border-right:1px solid var(--border);cursor:pointer;font-size:1.15rem;font-weight:700;color:var(--muted);transition:.15s}
+.stepper button:last-child{border-right:none;border-left:1px solid var(--border)}
+.stepper button:hover{background:var(--primary);color:#fff}
+.stepper input{flex:1;min-width:0;text-align:center;background:transparent;border:none;padding:11px 4px;font-family:var(--mono);font-size:1rem;font-weight:600}
+.stepper input:focus{outline:none}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* status pill */
+.status{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:.8rem;line-height:1.5;border:1px solid;font-weight:600}
+.status .ic{flex:none;margin-top:1px}
+.status.ok{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:#0f766e}
+.status.warn{background:color-mix(in srgb,#F59E0B 12%,var(--card));border-color:color-mix(in srgb,#F59E0B 45%,transparent);color:#b45309}
+.status.bad{background:color-mix(in srgb,var(--bleed) 9%,var(--card));border-color:color-mix(in srgb,var(--bleed) 42%,transparent);color:#b91c1c}
+html[data-theme="dark"] .status.ok{color:#5eead4}
+html[data-theme="dark"] .status.warn{color:#fcd34d}
+html[data-theme="dark"] .status.bad{color:#fca5a5}
+.status ul{margin:6px 0 0;padding-left:17px;font-weight:500}
+/* ---------- PREVIEW ---------- */
+.pv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toggles{display:flex;flex-wrap:wrap;gap:7px}
+.tg{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;transition:.18s;color:var(--muted);font-weight:500}
+.tg:hover{border-color:var(--primary);color:var(--text)}
+.tg.on{background:color-mix(in srgb,var(--primary) 10%,var(--card));border-color:var(--primary);color:var(--primary)}
+.tg .sw{width:8px;height:8px;border-radius:2px;background:currentColor;opacity:.85}
+.zoom{display:flex;gap:6px;align-items:center}
+.pv-stage{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;overflow:auto;position:relative;
+  background-image:linear-gradient(rgba(109,74,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(109,74,255,.05) 1px,transparent 1px);background-size:26px 26px}
+.pv-inner{transform-origin:top center;transition:transform .22s cubic-bezier(.4,0,.2,1);min-width:280px}
+.pv-inner svg{display:block;width:100%;height:auto}
+/* readout strip */
+.readout{margin-top:16px;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#4C2FD6,var(--primary) 45%,var(--secondary));color:#fff;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 18px 34px -22px var(--primary)}
+.readout .cell{padding:15px 16px;border-right:1px solid rgba(255,255,255,.18);min-width:0}
+.readout .cell:last-child{border-right:none}
+.readout .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout .v{font-family:var(--mono);font-size:clamp(.98rem,1.5vw,1.32rem);font-weight:600;letter-spacing:-.02em;margin-top:5px;white-space:nowrap}
+.readout .v small{font-size:.62em;opacity:.72;font-weight:400;margin-left:3px}
+/* ---------- RESULTS ---------- */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.r-tile{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 16px;position:relative;transition:.2s;min-width:0}
+.r-tile:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--border));transform:translateY(-2px);box-shadow:var(--shadow)}
+.r-tile .k{font-family:var(--mono);font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.r-tile .v{font-family:var(--mono);font-size:1.42rem;font-weight:600;letter-spacing:-.03em;margin-top:9px;color:var(--ink);word-break:break-all}
+.r-tile .v small{font-size:.58em;font-weight:400;color:var(--muted);margin-left:5px;letter-spacing:0}
+.r-tile.accent{background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 9%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--primary) 32%,var(--border))}
+.copy{background:transparent;border:none;cursor:pointer;color:var(--muted);padding:2px;border-radius:5px;line-height:0;transition:.15s}
+.copy:hover{color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.tick{animation:tick .18s ease}
+@keyframes tick{from{transform:translateY(-5px);opacity:.35}to{transform:none;opacity:1}}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.divider-lbl{display:flex;align-items:center;gap:12px;margin:26px 0 14px}
+.divider-lbl span{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.divider-lbl i{flex:1;height:1px;background:var(--border)}
+/* ---------- AD ---------- */
+.ad-container{margin:34px 0}
+.ad-banner{min-height:96px;border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--border) 30%,transparent);transition:.2s}
+.ad-responsive{width:100%}
+.ad-banner span{font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);opacity:.75}
+/* ---------- TABLE / REFERENCE ---------- */
+.size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+.size-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:.2s;cursor:pointer}
+.size-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow)}
+.size-card h3{margin:0;font-family:var(--mono);font-size:1.06rem;font-weight:600;letter-spacing:-.02em}
+.size-card .use{font-size:.8rem;color:var(--muted);margin:9px 0 12px;min-height:44px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);font-weight:600}
+.chip.n{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+/* ---------- GUIDELINES ---------- */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.g-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;transition:.2s}
+.g-card:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--border));box-shadow:var(--shadow)}
+.g-card h3{margin:14px 0 8px;font-size:1.02rem;font-weight:800;letter-spacing:-.02em}
+.g-card p{margin:0;font-size:.855rem;color:var(--muted);line-height:1.62}
+.g-card .dia{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px}
+/* ---------- HISTORY ---------- */
+.hist-list{display:grid;gap:10px}
+.hist{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 16px;transition:.2s}
+.hist:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}
+.hist .meta{flex:1;min-width:200px}
+.hist .meta b{font-family:var(--mono);font-size:.9rem;font-weight:600;letter-spacing:-.01em}
+.hist .meta div{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.empty{border:1px dashed var(--border);border-radius:13px;padding:26px;text-align:center;color:var(--muted);font-size:.87rem}
+/* ---------- STEPS + FAQ ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:22px;position:relative}
+.step .n{font-family:var(--mono);font-size:2.4rem;font-weight:600;color:color-mix(in srgb,var(--primary) 26%,transparent);letter-spacing:-.05em;line-height:1}
+.step h3{margin:10px 0 7px;font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.step p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.6}
+.faq{display:grid;gap:10px}
+.q{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;transition:.2s}
+.q.open{border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}
+.q button{width:100%;display:flex;gap:14px;align-items:center;justify-content:space-between;background:none;border:none;padding:17px 19px;cursor:pointer;text-align:left;font-weight:700;font-size:.94rem;letter-spacing:-.01em}
+.q button:hover{color:var(--primary)}
+.q .pm{flex:none;width:22px;height:22px;border-radius:6px;background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);display:grid;place-items:center;font-family:var(--mono);font-size:.95rem;transition:.25s}
+.q.open .pm{transform:rotate(45deg);background:var(--primary);color:#fff}
+.q .a{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1)}
+.q .a p{margin:0;padding:0 19px 19px;font-size:.875rem;color:var(--muted);line-height:1.68}
+/* ---------- FOOTER ---------- */
+footer{background:var(--card);border-top:1px solid var(--border);padding:52px 0 30px;margin-top:20px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px}
+footer h4{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600}
+footer li{list-style:none;margin-bottom:9px;font-size:.86rem;color:var(--muted)}
+footer a:hover{color:var(--primary)}
+footer ul{margin:0;padding:0}
+.foot-note{margin-top:34px;padding-top:20px;border-top:1px solid var(--border);font-size:.76rem;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.disclaim{font-size:.78rem;color:var(--muted);background:color-mix(in srgb,#F59E0B 8%,transparent);border:1px solid color-mix(in srgb,#F59E0B 35%,transparent);border-radius:12px;padding:13px 16px;line-height:1.6;margin-top:18px}
+html[data-theme="dark"] .disclaim{background:color-mix(in srgb,#F59E0B 10%,transparent)}
+/* ---------- MISC ---------- */
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:11px;font-size:.85rem;font-weight:600;z-index:200;transition:transform .32s cubic-bezier(.3,1.4,.5,1);box-shadow:0 18px 40px -18px rgba(0,0,0,.6);max-width:88vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#top{position:fixed;right:20px;bottom:22px;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:90;box-shadow:0 14px 30px -14px var(--primary)}
+#top.show{opacity:1;pointer-events:auto}
+#top:hover{transform:translateY(-3px)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.tip{position:relative;cursor:help;border-bottom:1px dotted color-mix(in srgb,var(--muted) 60%,transparent)}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:8px;font-size:.72rem;width:230px;line-height:1.5;z-index:70;box-shadow:var(--shadow-lg);font-family:var(--sans);font-weight:500;letter-spacing:0;text-transform:none}
+.note-\boxed{background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:13px 16px;font-size:.83rem;line-height:1.6;color:var(--muted)}
+.note-box b{color:var(--accent)}
+.mt{margin-top:16px}.mb0{margin-bottom:0}
+a.ext{color:var(--primary);font-weight:600;border-bottom:1px solid color-mix(in srgb,var(--primary) 35%,transparent)}
+a.ext:hover{border-color:var(--primary)}
+#printSheet{display:none}
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1080px){
+  .nav-links{display:none}
+  .burger{display:grid}
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .console{grid-template-columns:1fr}
+  .console .cfg{border-right:none;border-bottom:1px solid var(--border)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+  .sec{padding:52px 0}
+  .sec-head{gap:10px}
+  .sec-head h2{font-size:1.5rem}
+  .sec-head p{flex:1 1 100%;max-width:none}
+  .nav-in{gap:10px}
+  .nav-right{gap:7px}
+  .nav-right .btn{display:none}
+  .trust{grid-template-columns:1fr 1fr;gap:14px}
+  .readout{grid-template-columns:1fr 1fr}
+  .readout .cell:nth-child(2){border-right:none}
+  .readout .cell:nth-child(1),.readout .cell:nth-child(2){border-bottom:1px solid rgba(255,255,255,.18)}
+  .two-col{grid-template-columns:1fr}
+  .seg.three{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .nav-right .sel{padding:7px 8px;font-size:.72rem}
+  .brand small{display:none}
+  .console .cfg,.console .view{padding:18px}
+}
+@media(max-width:560px){
+  #unitNav{display:none}
+  .brand{font-size:.95rem}
+  .hero{padding:46px 0 40px}
+  .actions .btn{flex:1 1 auto;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  body *{visibility:hidden}
+  #printSheet,#printSheet *{visibility:visible}
+  #printSheet{display:block;position:absolute;inset:0;padding:24px;font-family:var(--sans)}
+  #printSheet h1{font-size:20px;margin:0 0 4px}
+  #printSheet table{width:100%;border-collapse:collapse;margin-top:14px}
+  #printSheet td,#printSheet th{border:1px solid #ccc;padding:7px 9px;font-size:12px;text-align:left}
+  #printSheet .pg{break-before:page}
+}
+</style>
+</head>
+<body class="sheet">
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#home" class="brand" aria-label="KDP Cover Studio home">
+      <span class="mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 2v20"/></svg>
+      </span>
+      <span>KDP Cover Studio<small>Calculate. Design. Publish.</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#home">Home</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#sizes">Book Sizes</a>
+      <a href="#how">How It Works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <label class="lbl" for="unitNav" style="display:none">Unit</label>
+      <select id="unitNav" class="sel" aria-label="Measurement unit">
+        <option value="in">inches (in)</option>
+        <option value="mm">millimeters (mm)</option>
+        <option value="cm">centimeters (cm)</option>
+      </select>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle light / dark (light table)">
+        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="#calculator" class="btn btn-grad btn-sm" style="display:inline-flex">Calculate Now</a>
+      <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home">Home</a><a href="#calculator">Calculator</a><a href="#sizes">Book Sizes</a>
+    <a href="#how">How It Works</a><a href="#faq">FAQ</a><a href="#history">Recent Calculations</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section id="home" class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="lbl">Amazon KDP · Paperback &amp; Hardcover · Free tool</span>
+      <h1 class="display">Calculate Your Perfect <em>Amazon KDP Book Cover.</em></h1>
+      <p class="sub">Get accurate paperback and hardcover cover dimensions, spine width, bleed, and print-ready templates in seconds.</p>
+      <div class="hero-btns">
+        <a href="#calculator" class="btn btn-grad">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h3M8 14h3M8 18h3M15 10v8M13 14h4"/></svg>
+          Calculate Cover</a>
+        <a href="#sizes" class="btn btn-ghost">Explore Book Sizes
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="trust">
+        <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>KDP-Oriented Calculations</div>
+        <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Instant Results</div>
+        <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Free to Use</div>
+        <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Downloadable Templates</div>
+      </div>
+    </div>
+
+    <!-- Hero technical illustration -->
+    <div class="hero-art">
+      <div class="lbl" style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <span>Fig. 01 — Wraparound cover, exploded</span><span>6.00 × 9.00 in · 300 pp</span>
+      </div>
+      <svg viewBox="0 0 620 372" role="img" aria-label="Diagram of a full wraparound book cover showing back cover, spine, front cover, bleed, safe margin and barcode area">
+        <defs>
+          <pattern id="hatchHero" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#6D4AFF" stroke-width="2.4" opacity=".35"/>
+          </pattern>
+        </defs>
+        <!-- bleed zone fill -->
+        <rect x="34" y="46" width="552" height="280" fill="#EF4444" opacity=".07"/>
+        <!-- panels -->
+        <rect x="52" y="64" width="248" height="244" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="300" y="64" width="34" height="244" fill="#6D4AFF" opacity=".16"/>
+        <rect x="334" y="64" width="248" height="244" fill="#fff" stroke="#E2E8F0"/>
+        <!-- spine fill -->
+        <rect x="300" y="64" width="34" height="244" fill="#6D4AFF" opacity=".18"/>
+        <!-- safe area -->
+        <rect x="65" y="77" width="222" height="218" fill="none" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="7 5"/>
+        <rect x="347" y="77" width="222" height="218" fill="none" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="7 5"/>
+        <!-- trim -->
+        <rect x="52" y="64" width="248" height="244" fill="none" stroke="#2563EB" stroke-width="1.8"/>
+        <rect x="334" y="64" width="248" height="244" fill="none" stroke="#2563EB" stroke-width="1.8"/>
+        <!-- bleed outline -->
+        <rect x="34" y="46" width="552" height="280" fill="none" stroke="#EF4444" stroke-width="1.6" stroke-dasharray="8 6"/>
+        <!-- hinge (illustrative on front) -->
+        <rect x="334" y="64" width="16" height="244" fill="url(#hatchHero)"/>
+        <rect x="284" y="64" width="16" height="244" fill="url(#hatchHero)"/>
+        <!-- barcode -->
+        <rect x="82" y="252" width="84" height="50" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+        <g stroke="#94A3B8" stroke-width="2">
+          <line x1="92" y1="262" x2="92" y2="292"/><line x1="98" y1="262" x2="98" y2="292"/>
+          <line x1="105" y1="262" x2="105" y2="292"/><line x1="113" y1="262" x2="113" y2="292"/>
+          <line x1="118" y1="262" x2="118" y2="292"/><line x1="126" y1="262" x2="126" y2="292"/>
+          <line x1="133" y1="262" x2="133" y2="292"/><line x1="141" y1="262" x2="141" y2="292"/>
+          <line x1="147" y1="262" x2="147" y2="292"/><line x1="155" y1="262" x2="155" y2="292"/>
+        </g>
+        <!-- panel labels -->
+        <text x="176" y="190" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2.4" fill="#64748B">BACK COVER</text>
+        <text x="458" y="190" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2.4" fill="#64748B">FRONT COVER</text>
+        <text x="317" y="186" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#6D4AFF" transform="rotate(-90 317 186)">SPINE 0.676"</text>
+        <!-- callouts -->
+        <g font-family="IBM Plex Mono,monospace" font-size="10.5" letter-spacing="1.1">
+          <line x1="34" y1="46" x2="14" y2="26" stroke="#EF4444" stroke-width="1"/>
+          <text x="4" y="20" fill="#EF4444">BLEED 0.125"</text>
+          <line x1="52" y1="308" x2="34" y2="344" stroke="#2563EB" stroke-width="1"/>
+          <text x="4" y="358" fill="#2563EB">TRIM LINE</text>
+          <line x1="287" y1="77" x2="470" y2="30" stroke="#16A34A" stroke-width="1"/>
+          <text x="474" y="33" fill="#16A34A">SAFE MARGIN 0.125"</text>
+          <line x1="166" y1="277" x2="212" y2="344" stroke="#94A3B8" stroke-width="1"/>
+          <text x="216" y="358" fill="#94A3B8">BARCODE 2 × 1.2"</text>
+          <line x1="350" y1="70" x2="418" y2="30" stroke="#6D4AFF" stroke-width="1"/>
+          <text x="422" y="33" fill="#6D4AFF">HINGE 0.394"</text>
+        </g>
+        <!-- width dimension -->
+        <g stroke="#172033" stroke-width="1">
+          <line x1="34" y1="338" x2="586" y2="338"/>
+          <line x1="34" y1="331" x2="34" y2="345"/><line x1="586" y1="331" x2="586" y2="345"/>
+        </g>
+        <polygon points="34,338 44,334 44,342" fill="#172033"/><polygon points="586,338 576,334 576,342" fill="#172033"/>
+        <rect x="266" y="330" width="88" height="16" fill="#fff"/>
+        <text x="310" y="342" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11.5" font-weight="600" fill="#172033">12.926 in</text>
+        <!-- height dimension -->
+        <g stroke="#172033" stroke-width="1">
+          <line x1="604" y1="46" x2="604" y2="326"/>
+          <line x1="597" y1="46" x2="611" y2="46"/><line x1="597" y1="326" x2="611" y2="326"/>
+        </g>
+        <polygon points="604,46 600,56 608,56" fill="#172033"/><polygon points="604,326 600,316 608,316" fill="#172033"/>
+        <text x="596" y="190" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11.5" font-weight="600" fill="#172033" transform="rotate(-90 596 190)">9.250 in</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- AD 1 -->
+<div class="wrap"><div class="ad-container"><div class="ad-banner ad-responsive"><!-- Google AdSense slot — replace with your own ca-pub publisher ID and ad unit -->
+<span>Advertisement</span></div></div></div>
+
+<!-- ================= CALCULATOR ================= -->
+<section id="calculator" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">01</span>
+      <h2>Cover Calculator Console</h2>
+      <i class="sec-rule"></i>
+      <p>Every value below is computed live from your configuration. Internal maths is done in inches; only the display converts.</p>
+    </div>
+
+    <div class="panel console reveal">
+      <!-- ---------- CONFIG ---------- -->
+      <div class="cfg">
+        <div class="field">
+          <span class="flabel">Book format</span>
+          <div class="seg two" id="formatSeg">
+            <label class="opt on" data-v="pb"><input type="radio" name="fmt" value="pb" checked>
+              <span class="t"><i class="dot"></i>Paperback</span>
+              <span class="d">0.125" bleed on every outside edge. 24–828 pages.</span></label>
+            <label class="opt" data-v="hc"><input type="radio" name="fmt" value="hc">
+              <span class="t"><i class="dot"></i>Hardcover</span>
+              <span class="d">Case laminate: 15 mm wrap, 10 mm hinge, 75–550 pages.</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="interior">Interior type <span class="tip" data-tip="The ink and paper pair determines the per-page thickness used for the spine calculation."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></label>
+          <select id="interior" class="input"></select>
+          <div class="hint" id="coeffHint"></div>
+        </div>
+
+        <div class="field two-col">
+          <div>
+            <label for="paper">Paper type</label>
+            <select id="paper" class="input">
+              <option value="white">White paper</option>
+              <option value="cream">Cream paper</option>
+              <option value="color">Color paper</option>
+            </select>
+          </div>
+          <div>
+            <label for="direction">Reading direction</label>
+            <select id="direction" class="input">
+              <option value="ltr">Left to Right</option>
+              <option value="rtl">Right to Left</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="trim">Trim size</label>
+          <select id="trim" class="input"></select>
+        </div>
+
+        <div class="field two-col" id="customWrap" style="display:none">
+          <div><label for="cw">Custom width (in)</label><input id="cw" class="input" type="number" step="0.01" min="1" max="20" value="6"></div>
+          <div><label for="ch">Custom height (in)</label><input id="ch" class="input" type="number" step="0.01" min="1" max="20" value="9"></div>
+        </div>
+
+        <div class="field">
+          <label for="pages">Total interior pages</label>
+          <div class="stepper">
+            <button type="button" id="pgMinus" aria-label="Decrease page count">−</button>
+            <input id="pages" type="number" inputmode="numeric" value="300" aria-describedby="pgHint">
+            <button type="button" id="pgPlus" aria-label="Increase page count">+</button>
+          </div>
+          <div class="hint" id="pgHint">Enter the total number of interior pages in your manuscript, not the number of sheets.</div>
+        </div>
+
+        <div class="field">
+          <label for="unit">Output units</label>
+          <select id="unit" class="input">
+            <option value="in">Inches (in)</option>
+            <option value="mm">Millimeters (mm)</option>
+            <option value="cm">Centimeters (cm)</option>
+          </select>
+        </div>
+
+        <div id="statusBox" class="status ok" role="status" aria-live="polite"></div>
+
+        <div class="actions" style="margin-top:14px">
+          <button class="btn btn-ghost btn-sm" id="resetBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset</button>
+          <button class="btn btn-grad btn-sm" id="saveBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save calculation</button>
+        </div>
+      </div>
+
+      <!-- ---------- VIEW ---------- -->
+      <div class="view">
+        <div class="pv-bar">
+          <div class="toggles" id="toggles">
+            <button class="tg on" data-k="dims"><i class="sw" style="background:#172033"></i>Dimensions</button>
+            <button class="tg on" data-k="safe"><i class="sw" style="background:#16A34A"></i>Safe margins</button>
+            <button class="tg on" data-k="bleed"><i class="sw" style="background:#EF4444"></i>Bleed</button>
+            <button class="tg on" data-k="barcode"><i class="sw" style="background:#94A3B8"></i>Barcode</button>
+          </div>
+          <div class="zoom">
+            <button class="icon-btn" id="zoomOut" aria-label="Zoom out" style="width:32px;height:32px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button class="icon-btn" id="zoomReset" aria-label="Reset zoom" style="width:32px;height:32px;font-family:var(--mono);font-size:.62rem;font-weight:600">100%</button>
+            <button class="icon-btn" id="zoomIn" aria-label="Zoom in" style="width:32px;height:32px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+
+        <div class="pv-stage" id="pvStage">
+          <div class="pv-inner" id="pvInner"><!-- SVG injected --></div>
+        </div>
+
+        <div class="readout" id="readout">
+          <div class="cell"><div class="k">Full cover W × H</div><div class="v" id="roFull">—</div></div>
+          <div class="cell"><div class="k">Spine width</div><div class="v" id="roSpine">—</div></div>
+          <div class="cell"><div class="k">Trim size</div><div class="v" id="roTrim">—</div></div>
+          <div class="cell"><div class="k">Pages · format</div><div class="v" id="roPages">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- RESULTS ---------- -->
+    <div class="divider-lbl"><span>Calculated results</span><i></i><span id="unitEcho" class="mono"></span></div>
+    <div class="res-grid" id="resGrid"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost btn-sm" id="copyAll"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy all dimensions</button>
+      <button class="btn btn-ghost btn-sm" id="dlTxt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Download TXT</button>
+      <button class="btn btn-ghost btn-sm" id="dlSvg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>SVG template</button>
+      <button class="btn btn-ghost btn-sm" id="dlPng"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PNG preview</button>
+      <button class="btn btn-grad btn-sm" id="dlPdf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PDF template</button>
+      <button class="btn btn-ghost btn-sm" id="printBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print summary</button>
+      <label class="tg on" style="cursor:pointer"><input type="checkbox" id="cleanTpl" checked style="accent-color:var(--primary);margin:0"> Clean template (no labels)</label>
+    </div>
+    <div class="note-box mt"><b>Export notes.</b> The SVG and PDF keep exact physical dimensions (open the SVG in a browser and it renders at true size). The PNG is a high-resolution <em>screen preview</em> — not a print-ready vector file. Remove all template guides and annotation text before uploading your finished cover to KDP.</div>
+  </div>
+</section>
+
+<!-- ================= SAFE MARGIN + BARCODE ================= -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02</span>
+      <h2>Safe Margins &amp; Barcode Area</h2>
+      <i class="sec-rule"></i>
+      <p>Cover safe zones and interior manuscript margins are two different things. Both are shown below.</p>
+    </div>
+    <div class="guide-grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="g-card">
+        <span class="lbl">A · Cover safe zone</span>
+        <h3>Keep artwork inside the cover guides</h3>
+        <p id="coverSafeText"></p>
+        <div class="dia mt" id="coverSafeDia"></div>
+      </div>
+      <div class="g-card">
+        <span class="lbl">B · Interior manuscript margins</span>
+        <h3>Inside (gutter) margin by page count</h3>
+        <p>KDP scales the gutter with book thickness — this is for your <em>interior</em> file, never your cover.</p>
+        <table class="mono" style="width:100%;border-collapse:collapse;font-size:.78rem;margin-top:12px" id="gutterTable"></table>
+      </div>
+      <div class="g-card">
+        <span class="lbl">C · Barcode placement</span>
+        <h3>Reserve the KDP barcode box</h3>
+        <p>Leave sufficient clear space for the KDP-generated barcode when you choose to have KDP provide one. KDP places an ISBN barcode in a <span class="mono">2 × 1.2 in</span> white box on the back cover. We never generate a fake ISBN barcode — the rectangle below is a keep-out region only.</p>
+        <div class="note-box mt" id="barcodeNote"></div>
+      </div>
+    </div>
+    <div id="marginWarn" class="disclaim" style="display:none"></div>
+  </div>
+</section>
+
+<!-- AD 2 -->
+<div class="wrap"><div class="ad-container"><div class="ad-banner ad-responsive"><span>Advertisement</span></div></div></div>
+
+<!-- ================= BOOK SIZES ================= -->
+<section id="sizes" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03</span>
+      <h2>Book Size Reference</h2>
+      <i class="sec-rule"></i>
+      <p>Popular KDP trim sizes at true relative scale. Select one to load it into the calculator.</p>
+    </div>
+    <div class="panel reveal" style="padding:22px;margin-bottom:18px;overflow-x:auto">
+      <div class="lbl" style="margin-bottom:10px">Relative trim comparison · drawn to scale</div>
+      <div id="sizeCompare" style="min-width:520px"></div>
+    </div>
+    <div class="size-grid reveal" id="sizeGrid"></div>
+  </div>
+</section>
+
+<!-- ================= GUIDELINES ================= -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04</span>
+      <h2>KDP Cover Design Guidelines</h2>
+      <i class="sec-rule"></i>
+      <p>The eight things that cause most cover rejections, explained in plain language.</p>
+    </div>
+    <div class="guide-grid reveal" id="guideGrid"></div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="sec" id="history" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">05</span>
+      <h2>Recent Calculations</h2>
+      <i class="sec-rule"></i>
+      <p>Stored locally in your browser. Nothing is uploaded anywhere.</p>
+      <button class="btn btn-ghost btn-sm" id="clearHist">Clear history</button>
+    </div>
+    <div id="histList" class="hist-list"></div>
+  </div>
+</section>
+
+<!-- AD 3 -->
+<div class="wrap"><div class="ad-container"><div class="ad-banner ad-responsive"><span>Advertisement</span></div></div></div>
+
+<!-- ================= HOW IT WORKS + FAQ ================= -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">06</span>
+      <h2>How It Works</h2><i class="sec-rule"></i>
+      <p>Three steps from manuscript to a print-ready cover file.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="n">01</div><h3>Set your configuration</h3><p>Choose binding, interior ink &amp; paper, trim size and the exact page count of your final interior PDF — including blank pages and front matter.</p></div>
+      <div class="step"><div class="n">02</div><h3>Read the live template</h3><p>The preview redraws the full wrap with bleed, trim, safe margin, spine, hinge and barcode keep-out, plus dimension arrows at true proportions.</p></div>
+      <div class="step"><div class="n">03</div><h3>Download &amp; design</h3><p>Export SVG, PNG or an exact-size PDF and use it as a guide layer in your design software. Delete the guides before you upload.</p></div>
+    </div>
+
+    <div class="sec-head reveal" id="faq" style="margin-top:56px">
+      <span class="sec-num">07</span>
+      <h2>Frequently Asked Questions</h2><i class="sec-rule"></i>
+      <p>Short answers to the questions KDP authors ask most.</p>
+    </div>
+    <div class="faq reveal" id="faqList"></div>
+  </div>
+</section>
+
+<!-- AD 4 -->
+<div class="wrap"><div class="ad-container"><div class="ad-banner ad-responsive"><span>Advertisement</span></div></div></div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#home" class="brand" style="margin-bottom:12px">
+          <span class="mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 2v20"/></svg></span>
+          <span>KDP Cover Studio<small>Calculate. Design. Publish.</small></span>
+        </a>
+        <p style="font-size:.85rem;color:var(--muted);max-width:44ch;margin:12px 0 0">A free prepress calculator for Amazon KDP authors, coloring-book creators, journal makers and self-publishing designers.</p>
+        <div class="note-box mt" style="max-width:46ch">
+          <b>Deploy this file:</b> save everything as <span class="mono">index.html</span>, then push to a repo and enable GitHub Pages, or run <span class="mono">npx serve</span> locally. Netlify, Vercel and Cloudflare Pages all publish it as a static site with zero build step.
+        </div>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="#calculator">Cover calculator</a></li>
+          <li><a href="#sizes">Trim size reference</a></li>
+          <li><a href="#history">Recent calculations</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Official KDP sources</h4>
+        <ul>
+          <li><a class="ext" href="https://kdp.amazon.com/en_US/cover-templates" target="_blank" rel="noopener">KDP cover templates ↗</a></li>
+          <li><a class="ext" href="https://kdp.amazon.com/en_US/help/topic/G201953020" target="_blank" rel="noopener">Create a paperback cover ↗</a></li>
+          <li><a class="ext" href="https://kdp.amazon.com/en_US/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">Create a hardcover cover ↗</a></li>
+          <li><a class="ext" href="https://kdp.amazon.com/en_US/cover-calculator" target="_blank" rel="noopener">Open official KDP template calculator ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>© <span id="yr"></span> KDP Cover Studio — Calculate. Design. Publish.</span>
+      <span class="mono" style="letter-spacing:.1em">Not affiliated with Amazon.com, Inc.</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<button id="top" aria-label="Back to top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="printSheet"></div>
+
+<script>
+/* =========================================================================
+   KDP COVER STUDIO — calculation engine (internal unit: inches)
+   Paperback maths follows KDP's published cover help pages.
+   Hardcover maths is built from KDP's published wrap / hinge / board
+   allowances and is labelled as an estimate that must be confirmed with
+   KDP's own cover calculator.
+   ========================================================================= */
+(function(){
+'use strict';
+
+/* --------------------------- SPEC CONSTANTS --------------------------- */
+var BLEED   = 0.125;                 // paperback, each outside edge (3.2 mm)
+/* Exact millimetre values converted to inches (1 in = 25.4 mm). Using the
+   precise conversions reproduces KDP's own published hardcover table:
+   6" x 9", 200 pp white  ->  spine 0.639",  full cover 14.214" x 10.417". */
+var HC = { wrap:15/25.4,             // 15 mm case wrap, replaces bleed      = 0.5906"
+           boardW:5/25.4,            // total board width overhang (5 mm)    = 0.1969"
+           boardH:6/25.4,            // total board height overhang (6 mm)   = 0.2362"
+           spineAdd:4.8/25.4,        // 4.8 mm board allowance in the spine  = 0.1890"
+           hinge:10/25.4,            // 10 mm hinge each side of the spine   = 0.3937"
+           textFromEdge:0.635 };     // 16 mm text clearance from file edge
+var BARCODE = { w:2.0, h:1.2 };      // 50.8 x 30.5 mm
+var SPINE_TEXT_MIN = 80;             // KDP: "more than 79 pages"
+
+var INTERIORS = {
+  bw_white  : {label:'Black & White · White paper',  paper:'white', coeff:0.002252, pb:[24,828], hc:[75,550]},
+  bw_cream  : {label:'Black & White · Cream paper',  paper:'cream', coeff:0.0025,   pb:[24,776], hc:[75,550]},
+  color_std : {label:'Standard Color · White paper', paper:'color', coeff:0.002252, pb:[72,600], hc:null},
+  color_prem: {label:'Premium Color · White paper',  paper:'color', coeff:0.002347, pb:[24,828], hc:[75,550]}
+};
+
+var TRIM_PB = [
+  {id:'5x8',    w:5,    h:8,    label:'5" × 8"'},
+  {id:'5.06x7.81', w:5.06, h:7.81, label:'5.06" × 7.81"'},
+  {id:'5.25x8', w:5.25, h:8,    label:'5.25" × 8"'},
+  {id:'5.5x8.5',w:5.5,  h:8.5,  label:'5.5" × 8.5"'},
+  {id:'6x9',    w:6,    h:9,    label:'6" × 9"'},
+  {id:'6.14x9.21', w:6.14, h:9.21, label:'6.14" × 9.21"'},
+  {id:'6.69x9.61', w:6.69, h:9.61, label:'6.69" × 9.61"'},
+  {id:'7x10',   w:7,    h:10,   label:'7" × 10"'},
+  {id:'7.5x9.25', w:7.5, h:9.25, label:'7.5" × 9.25"'},
+  {id:'7.5x9.5',  w:7.5, h:9.5,  label:'7.5" × 9.5"'},
+  {id:'8x10',   w:8,    h:10,   label:'8" × 10"'},
+  {id:'8.25x8.25', w:8.25, h:8.25, label:'8.25" × 8.25"'},
+  {id:'8.5x8.5', w:8.5, h:8.5,  label:'8.5" × 8.5"'},
+  {id:'8.5x11', w:8.5,  h:11,   label:'8.5" × 11"'}
+];
+var TRIM_HC = [
+  {id:'5.5x8.5', w:5.5, h:8.5, label:'5.5" × 8.5"'},
+  {id:'6x9',     w:6,   h:9,   label:'6" × 9"'},
+  {id:'6.14x9.21', w:6.14, h:9.21, label:'6.14" × 9.21"'},
+  {id:'7x10',    w:7,   h:10,  label:'7" × 10"'},
+  {id:'8.25x11', w:8.25, h:11,  label:'8.25" × 11"'}
+];
+var GUTTER = [[150,0.375],[300,0.5],[500,0.625],[700,0.75],[828,0.875]];
+
+/* ------------------------------ STATE ------------------------------- */
+var state = {
+  format:'pb', interior:'bw_white', paper:'white', direction:'ltr',
+  trimId:'6x9', cw:6, ch:9, pages:300, unit:'in',
+  zoom:1, show:{dims:true, safe:true, bleed:true, barcode:true}, clean:true
+};
+
+/* ---------------------------- UTILITIES ----------------------------- */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function r3(v){return Math.round(v*1000)/1000;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function conv(v){ return state.unit==='in' ? v : state.unit==='mm' ? v*25.4 : v*2.54; }
+function dec(){ return state.unit==='in' ? 3 : 2; }
+function U(){ return state.unit; }
+function f(v){ return conv(v).toFixed(dec()); }
+function fx(v){ return f(v)+' '+U(); }
+function clamp(n,a,b){return Math.min(b,Math.max(a,n));}
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('show');},2400); }
+function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){ return false; } return true; }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function pad(n){return n<10?'0'+n:''+n;}
+function nowStamp(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+
+/* --------------------------- CORE ENGINE ---------------------------- */
+function getTrim(){
+  if(state.format==='hc'){
+    for(var i=0;i<TRIM_HC.length;i++) if(TRIM_HC[i].id===state.trimId) return TRIM_HC[i];
+    return TRIM_HC[1];
+  }
+  if(state.trimId==='custom') return {id:'custom', w:state.cw, h:state.ch, label:state.cw+'" × '+state.ch+'" (custom)', custom:true};
+  for(var j=0;j<TRIM_PB.length;j++) if(TRIM_PB[j].id===state.trimId) return TRIM_PB[j];
+  return TRIM_PB[4];
+}
+
+function calculate(){
+  var hc   = state.format==='hc';
+  var it   = INTERIORS[state.interior];
+  var trim = getTrim();
+  var n    = state.pages;
+  var coeff= it.coeff;
+  var issues=[], warns=[];
+
+  /* --- format specific limits -------------------------------------- */
+  if(hc){
+    if(it.hc===null) issues.push('Standard Color is not offered for KDP hardcover interiors.');
+    var ids=TRIM_HC.map(function(t){return t.id;});
+    if(ids.indexOf(state.trimId)<0) issues.push('KDP hardcover supports only 5 trim sizes: 5.5×8.5, 6×9, 6.14×9.21, 7×10, 8.25×11 in.');
+    if(n<75||n>550) issues.push('KDP hardcover accepts 75 to 550 pages — you entered '+n+'.');
+  }else{
+    if(n<it.pb[0]||n>it.pb[1]) issues.push('This interior accepts '+it.pb[0]+' to '+it.pb[1]+' pages — you entered '+n+'.');
+    if(state.trimId==='custom'){
+      if(!(state.cw>0)||!(state.ch>0)) issues.push('Custom trim width and height must both be greater than zero.');
+      if(state.cw>8.5||state.ch>11||state.cw<4||state.ch<6) warns.push('This custom size falls outside the range KDP commonly accepts (roughly 4–8.5 in wide, 6–11 in tall). Confirm it in KDP\'s official calculator.');
+    }
+  }
+  if(n%2!==0) warns.push('Odd page count — KDP rounds the interior up to an even number, which can change the spine.');
+  if(n<SPINE_TEXT_MIN) warns.push('KDP does not print spine text on books with fewer than 80 pages. Leave the spine as plain colour or pattern.');
+
+  /* --- spine ---------------------------------------------------------
+     Rounded to 3 dp (0.001 in) BEFORE the cover is laid out, so the panel
+     geometry and the reported full-cover width can never disagree.        */
+  var spine = r3(n*coeff + (hc ? HC.spineAdd : 0));
+
+  /* --- geometry ------------------------------------------------------ */
+  var backW, frontW, panelH, fullW, fullH, bleedOrWrap, trimInsetX=0, trimInsetY=0, pageW=0, pageH=0;
+
+  if(hc){
+    var boardW = trim.w + HC.boardW;      // visible front / back cover
+    var boardH = trim.h + HC.boardH;
+    backW = frontW = boardW;
+    panelH = boardH;
+    bleedOrWrap = HC.wrap;
+    fullW = 2*HC.wrap + 2*boardW + spine;
+    fullH = boardH + 2*HC.wrap;
+    pageW = trim.w; pageH = trim.h;
+    trimInsetX = HC.boardW/2; trimInsetY = HC.boardH/2;
+  }else{
+    backW = frontW = trim.w;
+    panelH = trim.h;
+    bleedOrWrap = BLEED;
+    fullW = BLEED + trim.w + spine + trim.w + BLEED;
+    fullH = BLEED + trim.h + BLEED;
+    pageW = trim.w; pageH = trim.h;
+  }
+
+  /* --- cover safe zone ------------------------------------------------ */
+  var safeOuter = hc ? 0.125 : BLEED;      // inside margin line / inside trim
+  var safeInner = hc ? HC.hinge : BLEED;   // hinge for HC, bleed for PB
+
+  /* --- barcode keep-out (on the back cover, near the spine) ------------ */
+  var bcBottomFromEdge = hc ? 0.76 : BLEED + 0.25;
+  var bcSpineClear     = 0.25;
+
+  /* --- validation status ---------------------------------------------- */
+  var status='ok', statusText='Valid KDP configuration';
+  if(state.trimId==='custom' && !hc){ status='warn'; statusText='Unverified custom trim size — confirm with KDP\'s official calculator'; }
+  if(issues.length){ status='bad'; statusText='Unsupported configuration'; }
+
+  /* --- interior margins (manuscript, not cover) ------------------------- */
+  var gutter=0.375;
+  for(var g=0;g<GUTTER.length;g++){ if(n<=GUTTER[g][0]){ gutter=GUTTER[g][1]; break; } gutter=GUTTER[g][1]; }
+  var outside = BLEED; // interior bleed toggle default: assume no interior bleed
+  var outsideNoBleed = 0.25, outsideBleed = 0.375;
+
+  return {
+    hc:hc, it:it, trim:trim, pages:n, coeff:coeff,
+    spine:r3(spine), backW:r3(backW), frontW:r3(frontW), panelH:r3(panelH),
+    fullW:r3(fullW), fullH:r3(fullH), bleedOrWrap:r3(bleedOrWrap),
+    trimW:r3(trim.w), trimH:r3(trim.h), pageW:r3(pageW), pageH:r3(pageH),
+    trimInsetX:r3(trimInsetX), trimInsetY:r3(trimInsetY),
+    safeOuter:r3(safeOuter), safeInner:r3(safeInner),
+    bc:{w:BARCODE.w, h:BARCODE.h, bottomFromEdge:bcBottomFromEdge, spineClear:bcSpineClear},
+    issues:issues, warns:warns, status:status, statusText:statusText,
+    gutter:gutter, outsideNoBleed:outsideNoBleed, outsideBleed:outsideBleed,
+    spineTextOK: n>=SPINE_TEXT_MIN
+  };
+}
+
+/* =========================================================================
+   SVG TEMPLATE BUILDER — shared by the live preview and every export
+   ========================================================================= */
+function buildSVG(res, opt){
+  opt = opt || {};
+  var uid = opt.uid || 'p';
+  var show = opt.show || {dims:true,safe:true,bleed:true,barcode:true};
+  var labels = opt.labels !== false;
+  var W = res.fullW, H = res.fullH;
+  var hc = res.hc;
+  var wrap = hc ? HC.wrap : BLEED;
+  var frontFirst = state.direction==='rtl';   // RTL: front cover on the left
+  var o = [];
+
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"'
+    + ' width="'+W+'in" height="'+H+'in" '
+    + 'font-family="IBM Plex Mono, ui-monospace, monospace" role="img" '
+    + 'aria-label="KDP cover template, '+f(W)+' by '+f(H)+' '+U()+'">');
+
+  /* defs: hatch for hinge */
+  o.push('<defs><pattern id="h'+uid+'" width="0.12" height="0.12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
+       + '<line x1="0" y1="0" x2="0" y2="0.12" stroke="#6D4AFF" stroke-width="0.05" opacity=".45"/></pattern></defs>');
+
+  /* paper */
+  o.push('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#FFFFFF"/>');
+
+  /* geometry ------------------------------------------------------- */
+  var backX, backW, spineX, frontX, frontW, topY, botY;
+  if(hc){
+    backX = wrap; backW = res.backW;
+    spineX = backX + backW;
+    frontX = spineX + res.spine; frontW = res.frontW;
+    topY = wrap; botY = wrap + res.panelH;
+  }else{
+    backX = BLEED; backW = res.backW;
+    spineX = backX + backW;
+    frontX = spineX + res.spine; frontW = res.frontW;
+    topY = BLEED; botY = BLEED + res.panelH;
+  }
+  if(frontFirst){ // mirror panels horizontally
+    var mBackX = W - (backX + backW);
+    var mFrontX = W - (frontX + frontW);
+    backX = mBackX; frontX = mFrontX;
+  }
+
+  /* spine fill */
+  o.push('<rect x="'+spineX+'" y="'+topY+'" width="'+res.spine+'" height="'+res.panelH+'" fill="#6D4AFF" opacity=".17"/>');
+  /* panel base tints */
+  o.push('<rect x="'+backX+'" y="'+topY+'" width="'+backW+'" height="'+res.panelH+'" fill="#6D4AFF" opacity=".035"/>');
+  o.push('<rect x="'+frontX+'" y="'+topY+'" width="'+frontW+'" height="'+res.panelH+'" fill="#6D4AFF" opacity=".055"/>');
+
+  /* bleed / wrap shading */
+  if(show.bleed){
+    o.push('<g fill="#EF4444" opacity=".10">');
+    if(!hc){
+      o.push('<rect x="0" y="0" width="'+W+'" height="'+BLEED+'"/>');
+      o.push('<rect x="0" y="'+(H-BLEED)+'" width="'+W+'" height="'+BLEED+'"/>');
+      o.push('<rect x="0" y="0" width="'+BLEED+'" height="'+H+'"/>');
+      o.push('<rect x="'+(W-BLEED)+'" y="0" width="'+BLEED+'" height="'+H+'"/>');
+    }else{
+      o.push('<rect x="0" y="0" width="'+W+'" height="'+wrap+'"/>');
+      o.push('<rect x="0" y="'+(H-wrap)+'" width="'+W+'" height="'+wrap+'"/>');
+      o.push('<rect x="0" y="0" width="'+wrap+'" height="'+H+'"/>');
+      o.push('<rect x="'+(W-wrap)+'" y="0" width="'+wrap+'" height="'+H+'"/>');
+    }
+    o.push('</g>');
+    o.push('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="none" stroke="#EF4444" stroke-width="0.02" stroke-dasharray="0.09 0.07"/>');
+  }
+
+  /* hardcover: wrap margin line + hinge zones */
+  if(hc){
+    o.push('<rect x="'+wrap+'" y="'+wrap+'" width="'+(W-2*wrap)+'" height="'+(H-2*wrap)+'" fill="none" stroke="#2563EB" stroke-width="0.022"/>');
+    var hz = [];
+    hz.push('<rect x="'+(spineX-HC.hinge)+'" y="'+wrap+'" width="'+HC.hinge+'" height="'+(H-2*wrap)+'" fill="url(#h'+uid+')"/>');
+    hz.push('<rect x="'+(spineX+res.spine)+'" y="'+wrap+'" width="'+HC.hinge+'" height="'+(H-2*wrap)+'" fill="url(#h'+uid+')"/>');
+    o.push(hz.join(''));
+    /* page trim (text block) rectangles, inset inside each board */
+    var pbL = backX + res.trimInsetX, pbR = backX + backW - res.trimInsetX;
+    var pfL = frontX + res.trimInsetX, pfR = frontX + frontW - res.trimInsetX;
+    o.push('<rect x="'+pbL+'" y="'+(topY+res.trimInsetY)+'" width="'+(pbR-pbL)+'" height="'+res.pageH+'" fill="none" stroke="#2563EB" stroke-width="0.012" stroke-dasharray="0.05 0.04" opacity=".7"/>');
+    o.push('<rect x="'+pfL+'" y="'+(topY+res.trimInsetY)+'" width="'+(pfR-pfL)+'" height="'+res.pageH+'" fill="none" stroke="#2563EB" stroke-width="0.012" stroke-dasharray="0.05 0.04" opacity=".7"/>');
+  }else{
+    /* trim line */
+    o.push('<rect x="'+BLEED+'" y="'+BLEED+'" width="'+(W-2*BLEED)+'" height="'+(H-2*BLEED)+'" fill="none" stroke="#2563EB" stroke-width="0.022"/>');
+  }
+
+  /* spine fold lines */
+  o.push('<line x1="'+spineX+'" y1="'+(hc?wrap:0)+'" x2="'+spineX+'" y2="'+(H-(hc?wrap:0))+'" stroke="#6D4AFF" stroke-width="0.018"/>');
+  o.push('<line x1="'+(spineX+res.spine)+'" y1="'+(hc?wrap:0)+'" x2="'+(spineX+res.spine)+'" y2="'+(H-(hc?wrap:0))+'" stroke="#6D4AFF" stroke-width="0.018"/>');
+
+  /* safe area */
+  if(show.safe){
+    var sTop = topY + res.safeOuter, sBot = botY - res.safeOuter;
+    var sBackL = backX + res.safeOuter, sBackR = spineX - (hc?HC.hinge:BLEED);
+    var sFrontL = (spineX+res.spine) + (hc?HC.hinge:BLEED), sFrontR = frontX + frontW - res.safeOuter;
+    if(sBackR>sBackL) o.push('<rect x="'+sBackL+'" y="'+sTop+'" width="'+(sBackR-sBackL)+'" height="'+(sBot-sTop)+'" fill="none" stroke="#16A34A" stroke-width="0.02" stroke-dasharray="0.10 0.07"/>');
+    if(sFrontR>sFrontL) o.push('<rect x="'+sFrontL+'" y="'+sTop+'" width="'+(sFrontR-sFrontL)+'" height="'+(sBot-sTop)+'" fill="none" stroke="#16A34A" stroke-width="0.02" stroke-dasharray="0.10 0.07"/>');
+    /* spine safe */
+    if(res.spine>0.16){
+      var sc = res.spine/2;
+      o.push('<rect x="'+(spineX+0.0625)+'" y="'+sTop+'" width="'+Math.max(0.01,res.spine-0.125)+'" height="'+(sBot-sTop)+'" fill="none" stroke="#16A34A" stroke-width="0.014" stroke-dasharray="0.06 0.05"/>');
+    }
+  }
+
+  /* barcode keep-out */
+  if(show.barcode){
+    var bcW = BARCODE.w, bcH = BARCODE.h;
+    var bcBottomY = H - res.bc.bottomFromEdge;
+    var bcY = bcBottomY - bcH;
+    var bcX;
+    if(!frontFirst){ /* back panel on the left, spine on its right */
+      bcX = spineX - res.bc.spineClear - bcW;
+      if(bcX < backX + 0.1) bcX = backX + 0.1;
+    }else{ /* back panel on the right, spine on its left */
+      bcX = spineX + res.spine + res.bc.spineClear;
+      if(bcX + bcW > backX + backW - 0.1) bcX = backX + backW - 0.1 - bcW;
+    }
+    if(bcY < (hc?wrap:BLEED)) bcY = (hc?wrap:BLEED) + 0.05;
+    o.push('<g><rect x="'+bcX+'" y="'+bcY+'" width="'+bcW+'" height="'+bcH+'" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.018"/>');
+    /* neutral placeholder bars — deliberately NOT a scannable ISBN barcode */
+    var bx = bcX + 0.14;
+    var seed = res.pages;
+    for(var i=0;i<26 && bx < bcX+bcW-0.16;i++){
+      var wdt = ((seed + i*37) % 5 === 0) ? 0.035 : ((seed + i*17) % 3 === 0) ? 0.022 : 0.014;
+      o.push('<rect x="'+bx.toFixed(4)+'" y="'+(bcY+0.16)+'" width="'+wdt+'" height="'+(bcH-0.42)+'" fill="#94A3B8"/>');
+      bx += wdt + 0.022 + (((seed+i*13)%4)*0.006);
+    }
+    o.push('</g>');
+  }
+
+  /* panel names */
+  if(labels){
+    var cy = (topY+botY)/2;
+    var fs = clamp(Math.min(backW, res.panelH)*0.075, 0.10, 0.30);
+    o.push('<g fill="#64748B" font-size="'+fs.toFixed(3)+'" letter-spacing="'+(fs*0.14).toFixed(3)+'" text-anchor="middle" opacity=".9">');
+    o.push('<text x="'+(backX+backW/2)+'" y="'+cy+'">BACK COVER</text>');
+    o.push('<text x="'+(frontX+frontW/2)+'" y="'+cy+'">FRONT COVER</text>');
+    o.push('</g>');
+    if(res.spine>0.22){
+      var sfs = clamp(res.spine*0.42, 0.07, 0.16);
+      var sx = spineX + res.spine/2, sy = cy;
+      var rot = state.direction==='rtl' ? -90 : 90;
+      var txt = state.direction==='rtl' ? 'SPINE ' : 'SPINE ';
+      o.push('<text x="'+sx+'" y="'+sy+'" transform="rotate('+rot+' '+sx+' '+sy+')" text-anchor="middle" font-size="'+sfs.toFixed(3)+'" fill="#5B3DF5" letter-spacing="'+(sfs*0.10).toFixed(3)+'">'+txt+f(res.spine)+' '+U()+'</text>');
+    }
+    if(hc){
+      o.push('<g fill="#6D4AFF" font-size="0.085" opacity=".85" text-anchor="middle">');
+      o.push('<text x="'+(spineX-HC.hinge/2)+'" y="'+(topY+0.2)+'" transform="rotate(-90 '+(spineX-HC.hinge/2)+' '+(topY+0.2)+')">HINGE</text>');
+      o.push('<text x="'+(spineX+res.spine+HC.hinge/2)+'" y="'+(topY+0.2)+'" transform="rotate(-90 '+(spineX+res.spine+HC.hinge/2)+' '+(topY+0.2)+')">HINGE</text>');
+      o.push('</g>');
+    }
+  }
+
+  /* ---- annotation layer: every element is kept INSIDE the canvas ---- */
+  var band = hc ? wrap : BLEED;               // outer band width (wrap or bleed)
+  var topBase  = topY*0.80;                   // baseline inside the top band
+  var botDimY  = H - band*0.60;               // full-width dimension line
+  var rgtDimX  = W - band*0.55;               // full-height dimension line
+  var spineDimY= topY + Math.min(0.16, H*0.022);
+  var rightEdge= Math.max(backX+backW, frontX+frontW);
+
+  /* legend + panel width labels live in the top band */
+  if(labels){
+    var lfs = clamp(Math.min(W,H)*0.020, 0.05, 0.085);
+    var lx = band*0.55;
+    o.push('<g font-size="'+lfs.toFixed(3)+'" letter-spacing="'+(lfs*0.08).toFixed(3)+'">');
+    o.push('<line x1="'+lx+'" y1="'+topBase+'" x2="'+(lx+lfs*1.5)+'" y2="'+topBase+'" stroke="#EF4444" stroke-width="'+(lfs*0.28).toFixed(3)+'" stroke-dasharray="'+(lfs*0.4).toFixed(3)+' '+(lfs*0.3).toFixed(3)+'"/>');
+    o.push('<text x="'+(lx+lfs*1.9)+'" y="'+topBase+'" fill="#EF4444">BLEED</text>');
+    var lx2 = lx + lfs*8.0;
+    o.push('<line x1="'+lx2+'" y1="'+topBase+'" x2="'+(lx2+lfs*1.5)+'" y2="'+topBase+'" stroke="#2563EB" stroke-width="'+(lfs*0.28).toFixed(3)+'"/>');
+    o.push('<text x="'+(lx2+lfs*1.9)+'" y="'+topBase+'" fill="#2563EB">TRIM</text>');
+    var lx3 = lx2 + lfs*7.4;
+    o.push('<line x1="'+lx3+'" y1="'+topBase+'" x2="'+(lx3+lfs*1.5)+'" y2="'+topBase+'" stroke="#16A34A" stroke-width="'+(lfs*0.28).toFixed(3)+'" stroke-dasharray="'+(lfs*0.4).toFixed(3)+' '+(lfs*0.3).toFixed(3)+'"/>');
+    o.push('<text x="'+(lx3+lfs*1.9)+'" y="'+topBase+'" fill="#16A34A">SAFE</text>');
+    o.push('</g>');
+
+    var afs = clamp(Math.min(backW,panelH)*0.075, 0.06, 0.12);
+    o.push('<g font-size="'+afs.toFixed(3)+'" fill="#64748B" text-anchor="middle">');
+    o.push('<text x="'+(backX+backW/2)+'" y="'+topBase+'">BACK '+f(backW)+' '+U()+'</text>');
+    o.push('<text x="'+(frontX+frontW/2)+'" y="'+topBase+'">FRONT '+f(frontW)+' '+U()+'</text>');
+    o.push('</g>');
+  }
+
+  /* dimension annotations */
+  if(show.dims){
+    var c = '#172033';
+    o.push(dimH(0, W, botDimY, 'FULL WIDTH  ' + f(W) + ' ' + U(), c, uid, labels));
+    o.push(dimV(rgtDimX, 0, H, 'FULL HEIGHT  ' + f(H) + ' ' + U(), c, uid, labels, Math.min(0.11, band*0.75)));
+    o.push(dimH(spineX, spineX+res.spine, spineDimY, 'SPINE ' + f(res.spine) + ' ' + U(), '#6D4AFF', uid, labels));
+    if(labels){
+      var wfs = clamp(Math.min(backW,panelH)*0.06, 0.055, 0.10);
+      o.push('<g font-size="'+wfs.toFixed(3)+'" fill="#94A3B8" text-anchor="middle">');
+      o.push('<text x="'+(backX+backW/2)+'" y="'+(botDimY - wfs*1.6)+'">TRIM '+f(res.trimW)+' × '+f(res.trimH)+' '+U()+'</text>');
+      o.push('</g>');
+    }
+  }
+
+  o.push('</svg>');
+  return o.join('');
+}
+
+/* dimension line helpers (drawing in user units = inches) --------------- */
+function dimH(x1,x2,y,label,color,uid,ticks,fsOpt){
+  var fs = fsOpt || 0.11;
+  var s = Math.min(0.055, fs*0.5), mid=(x1+x2)/2, out=[];
+  out.push('<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+color+'" stroke-width="'+(fs*0.13).toFixed(4)+'"/>');
+  out.push('<polygon points="'+x1+','+y+' '+(x1+s*1.7)+','+(y-s*0.62)+' '+(x1+s*1.7)+','+(y+s*0.62)+'" fill="'+color+'"/>');
+  out.push('<polygon points="'+x2+','+y+' '+(x2-s*1.7)+','+(y-s*0.62)+' '+(x2-s*1.7)+','+(y+s*0.62)+'" fill="'+color+'"/>');
+  out.push('<line x1="'+x1+'" y1="'+(y-s*1.5)+'" x2="'+x1+'" y2="'+(y+s*1.5)+'" stroke="'+color+'" stroke-width="'+(fs*0.11).toFixed(4)+'"/>');
+  out.push('<line x1="'+x2+'" y1="'+(y-s*1.5)+'" x2="'+x2+'" y2="'+(y+s*1.5)+'" stroke="'+color+'" stroke-width="'+(fs*0.11).toFixed(4)+'"/>');
+  if(ticks!==false && typeof label==='string'){
+    var bw = label.length*fs*0.60 + 0.10;
+    out.push('<rect x="'+(mid-bw/2)+'" y="'+(y-fs*1.02)+'" width="'+bw+'" height="'+(fs*1.46)+'" fill="#FFFFFF" opacity=".93"/>');
+    out.push('<text x="'+mid+'" y="'+(y+fs*0.34)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="'+color+'">'+esc(label)+'</text>');
+  }
+  return out.join('');
+}
+function dimV(x,y1,y2,label,color,uid,ticks,fsOpt){
+  var fs = fsOpt || 0.11;
+  var s = Math.min(0.055, fs*0.5), mid=(y1+y2)/2, out=[];
+  out.push('<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+(fs*0.13).toFixed(4)+'"/>');
+  out.push('<polygon points="'+x+','+y1+' '+(x-s*0.62)+','+(y1+s*1.7)+' '+(x+s*0.62)+','+(y1+s*1.7)+'" fill="'+color+'"/>');
+  out.push('<polygon points="'+x+','+y2+' '+(x-s*0.62)+','+(y2-s*1.7)+' '+(x+s*0.62)+','+(y2-s*1.7)+'" fill="'+color+'"/>');
+  out.push('<line x1="'+(x-s*1.5)+'" y1="'+y1+'" x2="'+(x+s*1.5)+'" y2="'+y1+'" stroke="'+color+'" stroke-width="'+(fs*0.11).toFixed(4)+'"/>');
+  out.push('<line x1="'+(x-s*1.5)+'" y1="'+y2+'" x2="'+(x+s*1.5)+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+(fs*0.11).toFixed(4)+'"/>');
+  if(ticks!==false && typeof label==='string'){
+    out.push('<g transform="rotate(-90 '+x+' '+mid+')">'
+      + '<rect x="'+(x-label.length*fs*0.30-0.05)+'" y="'+(mid-fs*0.76)+'" width="'+(label.length*fs*0.60+0.10)+'" height="'+(fs*1.42)+'" fill="#FFFFFF" opacity=".93"/>'
+      + '<text x="'+x+'" y="'+(mid+fs*0.34)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="'+color+'">'+esc(label)+'</text></g>');
+  }
+  return out.join('');
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+var lastVals = {};
+function setVal(el, txt){
+  if(!el) return;
+  if(lastVals[el.id] !== txt){ el.textContent = txt; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); lastVals[el.id]=txt; }
+}
+
+function renderStatus(res){
+  var box = $('#statusBox');
+  var cls = res.status==='ok' ? 'ok' : res.status==='warn' ? 'warn' : 'bad';
+  var ic = res.status==='ok'
+    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+    : res.status==='warn'
+    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>';
+  var html = '<span class="ic">'+ic+'</span><div><div>'+esc(res.statusText)+'</div>';
+  if(res.issues.length){ html += '<ul>'+res.issues.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'; }
+  if(res.warns.length && res.status!=='bad'){ html += '<ul>'+res.warns.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'; }
+  html += '</div>';
+  box.className = 'status '+cls;
+  box.innerHTML = html;
+}
+
+function renderResults(res){
+  var tiles = [
+    ['Front cover width',  res.frontW,  ''],
+    ['Front cover height', res.panelH,  ''],
+    ['Back cover width',   res.backW,   ''],
+    ['Back cover height',  res.panelH,  ''],
+    ['Spine width',        res.spine,   'accent'],
+    ['Full cover width',   res.fullW,   'accent'],
+    ['Full cover height',  res.fullH,   'accent'],
+    [res.hc ? 'Case wrap (each edge)' : 'Bleed (each edge)', res.bleedOrWrap, ''],
+    ['Cover safe margin',  res.safeOuter, ''],
+    ['Barcode area',       null, '']
+  ];
+  var html = tiles.map(function(t,i){
+    var v = t[1]===null ? (f(BARCODE.w)+' × '+f(BARCODE.h)) : f(t[1]);
+    var key = t[0];
+    return '<div class="r-tile '+t[2]+'">'
+      + '<div class="k"><span>'+esc(key)+'</span>'
+      + '<button class="copy" data-copy="'+esc(key+': '+(t[1]===null? (f(BARCODE.w)+' × '+f(BARCODE.h)+' '+U()) : fx(t[1])))+'" aria-label="Copy '+esc(key)+'" title="Copy this value">'
+      + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>'
+      + '<div class="v">'+v+(t[1]===null?'':'<small>'+U()+'</small>')+'</div></div>';
+  }).join('');
+  $('#resGrid').innerHTML = html;
+  $('#unitEcho').textContent = 'Values shown in '+({in:'inches (in)',mm:'millimeters (mm)',cm:'centimeters (cm)'})[U()]+' · rounded to '+dec()+' dp';
+}
+
+function renderPreview(res){
+  var svg = buildSVG(res, {uid:'p', show:state.show, labels:true});
+  $('#pvInner').innerHTML = svg;
+  applyZoom();
+}
+function applyZoom(){ $('#pvInner').style.transform = 'scale('+state.zoom+')'; $('#zoomReset').textContent = Math.round(state.zoom*100)+'%'; }
+
+function renderReadout(res){
+  setVal($('#roFull'), f(res.fullW)+' × '+f(res.fullH)+' '+U());
+  setVal($('#roSpine'), f(res.spine)+' '+U());
+  setVal($('#roTrim'), f(res.trimW)+' × '+f(res.trimH));
+  setVal($('#roPages'), res.pages+' pp · '+(res.hc?'Hardcover':'Paperback'));
+}
+
+function renderSafe(res){
+  var hc = res.hc;
+  $('#coverSafeText').innerHTML = hc
+    ? 'For case-laminate hardcover, artwork extends <span class="mono">'+fx(HC.wrap)+'</span> past every board edge (the wrap that folds inside the case). Text and images must sit <span class="mono">0.635 in (16 mm)</span> from the file edge — that is <span class="mono">0.125 in</span> inside the margin line — and stay out of the <span class="mono">'+f(HC.hinge)+' '+U()+'</span> hinge on each side of the spine. Keep spine text <span class="mono">0.0625 in</span> from each spine edge.'
+    : 'Keep all cover text and important artwork at least <span class="mono">'+fx(res.safeOuter)+'</span> inside the trim line on every side, and <span class="mono">0.0625 in (1.6 mm)</span> away from each spine fold. The spine can shift up to <span class="mono">0.0625 in</span> during binding, so a title sitting on the fold can wrap onto the front cover.';
+
+  /* mini diagram */
+  var dia = '<svg viewBox="0 0 300 96" role="img" aria-label="Safe margin diagram">'
+    + '<rect x="14" y="14" width="272" height="68" fill="#EF4444" opacity=".10"/>'
+    + '<rect x="14" y="14" width="272" height="68" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="6 4"/>'
+    + '<rect x="26" y="26" width="248" height="44" fill="none" stroke="#2563EB" stroke-width="1.5"/>'
+    + '<rect x="38" y="38" width="224" height="20" fill="none" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="6 4"/>'
+    + '<text x="150" y="52" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#64748B">SAFE TEXT AREA</text>'
+    + '<g font-family="IBM Plex Mono,monospace" font-size="8" fill="#64748B">'
+    + '<text x="14" y="10">bleed</text><text x="26" y="90">trim line</text><text x="196" y="90" fill="#16A34A">safe margin</text></g></svg>';
+  $('#coverSafeDia').innerHTML = dia;
+
+  /* gutter table */
+  var rows = GUTTER.map(function(g,i){
+    var prev = i===0 ? 24 : GUTTER[i-1][0]+1;
+    var on = res.pages>=prev && res.pages<=g[0];
+    return '<tr style="'+(on?'background:color-mix(in srgb,var(--primary) 10%,transparent);font-weight:600':'')+'">'
+      + '<td style="padding:6px 7px;border-bottom:1px solid var(--border)">'+prev+'–'+g[0]+' pp</td>'
+      + '<td style="padding:6px 7px;border-bottom:1px solid var(--border)">'+g[1].toFixed(3)+' in</td>'
+      + '<td style="padding:6px 7px;border-bottom:1px solid var(--border)">'+(g[1]*25.4).toFixed(1)+' mm</td></tr>';
+  }).join('');
+  $('#gutterTable').innerHTML = '<thead><tr class="lbl"><th style="text-align:left;padding:6px 7px">Pages</th><th style="text-align:left;padding:6px 7px">Gutter</th><th style="text-align:left;padding:6px 7px">mm</th></tr></thead><tbody>'+rows+'</tbody>';
+
+  $('#barcodeNote').innerHTML = 'Keep-out box: <span class="mono">'+f(BARCODE.w)+' × '+f(BARCODE.h)+' '+U()+'</span>, placed '
+    + '<span class="mono">'+f(res.bc.bottomFromEdge)+' '+U()+'</span> from the bottom edge and <span class="mono">0.25 in</span> clear of the '
+    + (hc?'hinge':'spine fold') + '. Position is a design guide — confirm it against KDP\'s official template before you finalise artwork.';
+
+  var mw = $('#marginWarn');
+  if(!res.spineTextOK){
+    mw.style.display='block';
+    mw.innerHTML = '<b>Spine warning:</b> at '+res.pages+' pages this book is below the 80-page threshold, so KDP will not print spine text. The calculated spine width ('+fx(res.spine)+') is still correct for the cover file.';
+  }else if(res.pages>=300 && res.pages<=301){
+    mw.style.display='block';
+    mw.innerHTML = '<b>Gutter warning:</b> you are on a page-count boundary. KDP rounds an odd interior up to an even number, so a 301-page file becomes 302 and moves into the 0.625 in gutter band — lay out the interior for the higher band to be safe.';
+  }else{ mw.style.display='none'; }
+}
+
+function renderAll(){
+  var res = calculate();
+  renderStatus(res);
+  renderResults(res);
+  renderPreview(res);
+  renderReadout(res);
+  renderSafe(res);
+  $('#coeffHint').innerHTML = 'Spine = <span class="mono">'+res.pages+' × '+res.coeff.toFixed(6)+'"'+(res.hc?' + 0.189" board allowance':'')+'</span> = <span class="mono" style="color:var(--primary);font-weight:600">'+fx(res.spine)+'</span>';
+  window.__res = res;
+  return res;
+}
+
+/* =========================================================================
+   INPUT WIRING
+   ========================================================================= */
+function fillInteriors(){
+  var sel = $('#interior'); var keep = state.interior;
+  sel.innerHTML = Object.keys(INTERIORS).filter(function(k){
+    return state.format==='hc' ? INTERIORS[k].hc!==null : true;
+  }).map(function(k){ return '<option value="'+k+'">'+INTERIORS[k].label+'</option>'; }).join('');
+  if(!INTERIORS[keep] || (state.format==='hc' && INTERIORS[keep].hc===null)) keep = state.format==='hc' ? 'color_prem' : 'bw_white';
+  sel.value = keep; state.interior = keep;
+  state.paper = INTERIORS[keep].paper;
+  $('#paper').value = state.paper;
+}
+function fillTrims(){
+  var sel = $('#trim');
+  var list = state.format==='hc' ? TRIM_HC : TRIM_PB;
+  var html = list.map(function(t){ return '<option value="'+t.id+'">'+t.label+'</option>'; }).join('');
+  if(state.format==='pb') html += '<option value="custom">Custom trim size…</option>';
+  sel.innerHTML = html;
+  var ok = false;
+  for(var i=0;i<list.length;i++) if(list[i].id===state.trimId) ok=true;
+  if(!ok) state.trimId = state.format==='hc' ? '6x9' : '6x9';
+  sel.value = state.trimId;
+  $('#customWrap').style.display = state.trimId==='custom' ? 'grid' : 'none';
+}
+function syncFormatCards(){
+  $$('#formatSeg .opt').forEach(function(o){ o.classList.toggle('on', o.dataset.v===state.format); });
+  var inp = $('#formatSeg input[value="'+state.format+'"]'); if(inp) inp.checked = true;
+}
+function syncToggles(){
+  $$('#toggles .tg').forEach(function(b){ b.classList.toggle('on', !!state.show[b.dataset.k]); });
+}
+
+/* format */
+$$('#formatSeg .opt').forEach(function(opt){
+  opt.addEventListener('click', function(){
+    state.format = opt.dataset.v;
+    if(state.format==='hc' && INTERIORS[state.interior].hc===null) state.interior='color_prem';
+    syncFormatCards(); fillInteriors(); fillTrims(); renderAll();
+  });
+});
+/* interior */
+$('#interior').addEventListener('change', function(){
+  state.interior = this.value;
+  state.paper = INTERIORS[state.interior].paper;
+  $('#paper').value = state.paper;
+  renderAll();
+});
+/* paper -> interior mapping */
+$('#paper').addEventListener('change', function(){
+  var p = this.value; state.paper = p;
+  var pick = p==='white' ? 'bw_white' : p==='cream' ? 'bw_cream' : (state.format==='hc' ? 'color_prem' : 'color_std');
+  state.interior = pick; $('#interior').value = pick;
+  renderAll();
+});
+$('#direction').addEventListener('change', function(){ state.direction=this.value; renderAll(); });
+$('#trim').addEventListener('change', function(){ state.trimId=this.value; $('#customWrap').style.display = state.trimId==='custom'?'grid':'none'; renderAll(); });
+$('#cw').addEventListener('input', function(){ state.cw = parseFloat(this.value)||0; renderAll(); });
+$('#ch').addEventListener('input', function(){ state.ch = parseFloat(this.value)||0; renderAll(); });
+
+var pg = $('#pages');
+function setPages(v){
+  v = clamp(Math.round(v||0),1,2000);
+  state.pages = v; pg.value = v; renderAll();
+}
+pg.addEventListener('input', function(){ var v=parseInt(this.value,10); if(!isNaN(v)&&v>0){ state.pages=v; renderAll(); } });
+pg.addEventListener('blur', function(){ setPages(state.pages); });
+$('#pgPlus').addEventListener('click', function(){ setPages(state.pages+2); });
+$('#pgMinus').addEventListener('click', function(){ setPages(state.pages-2); });
+
+function setUnit(u){
+  state.unit = u; $('#unit').value=u; $('#unitNav').value=u; renderAll();
+}
+$('#unit').addEventListener('change', function(){ setUnit(this.value); });
+$('#unitNav').addEventListener('change', function(){ setUnit(this.value); });
+
+$$('#toggles .tg').forEach(function(b){
+  b.addEventListener('click', function(){ state.show[b.dataset.k] = !state.show[b.dataset.k]; syncToggles(); renderPreview(window.__res); });
+});
+$('#zoomIn').addEventListener('click', function(){ state.zoom = clamp(state.zoom+0.2,0.5,3); applyZoom(); });
+$('#zoomOut').addEventListener('click', function(){ state.zoom = clamp(state.zoom-0.2,0.5,3); applyZoom(); });
+$('#zoomReset').addEventListener('click', function(){ state.zoom=1; applyZoom(); });
+
+$('#resetBtn').addEventListener('click', function(){
+  state.format='pb'; state.interior='bw_white'; state.paper='white'; state.direction='ltr';
+  state.trimId='6x9'; state.cw=6; state.ch=9; state.pages=300; state.zoom=1;
+  state.show={dims:true,safe:true,bleed:true,barcode:true};
+  $('#direction').value='ltr'; pg.value=300; $('#cw').value=6; $('#ch').value=9;
+  syncFormatCards(); fillInteriors(); fillTrims(); syncToggles(); renderAll();
+  toast('Calculator reset to 6 × 9 in, 300 pages, white paper');
+});
+
+/* =========================================================================
+   EXPORTS
+   ========================================================================= */
+function specLines(res){
+  return [
+    'KDP COVER STUDIO — COVER CALCULATION SUMMARY',
+    'Generated: ' + nowStamp(),
+    '----------------------------------------------------------',
+    'Binding format      : ' + (res.hc ? 'Hardcover (case laminate)' : 'Paperback'),
+    'Reading direction   : ' + (state.direction==='rtl' ? 'Right to left' : 'Left to right'),
+    'Interior type       : ' + res.it.label,
+    'Trim size           : ' + f(res.trimW) + ' x ' + f(res.trimH) + ' ' + U(),
+    'Page count          : ' + res.pages + ' interior pages',
+    'Spine coefficient   : ' + res.coeff.toFixed(6) + ' in/page' + (res.hc ? ' + 0.189 in board allowance' : ''),
+    '----------------------------------------------------------',
+    'FRONT COVER         : ' + f(res.frontW) + ' x ' + f(res.panelH) + ' ' + U(),
+    'BACK COVER          : ' + f(res.backW) + ' x ' + f(res.panelH) + ' ' + U(),
+    'SPINE WIDTH         : ' + f(res.spine) + ' ' + U(),
+    'FULL COVER WIDTH    : ' + f(res.fullW) + ' ' + U(),
+    'FULL COVER HEIGHT   : ' + f(res.fullH) + ' ' + U(),
+    (res.hc ? 'CASE WRAP (each)    : ' : 'BLEED (each edge)   : ') + f(res.bleedOrWrap) + ' ' + U(),
+    'COVER SAFE MARGIN   : ' + f(res.safeOuter) + ' ' + U() + (res.hc ? ' inside the margin line' : ' inside the trim line'),
+    'HINGE (each side)   : ' + (res.hc ? f(HC.hinge) + ' ' + U() : 'n/a (paperback)'),
+    'BARCODE AREA        : ' + f(BARCODE.w) + ' x ' + f(BARCODE.h) + ' ' + U() + ' keep-out on the back cover',
+    '----------------------------------------------------------',
+    'INTERIOR MANUSCRIPT MARGINS (not cover)',
+    'Inside / gutter     : ' + res.gutter.toFixed(3) + ' in (' + (res.gutter*25.4).toFixed(1) + ' mm)',
+    'Outside / top / bottom (no bleed) : ' + res.outsideNoBleed + ' in',
+    'Outside / top / bottom (with bleed): ' + res.outsideBleed + ' in',
+    '----------------------------------------------------------',
+    'Spine text          : ' + (res.spineTextOK ? 'permitted (80+ pages)' : 'NOT permitted — under 80 pages'),
+    'Status              : ' + res.statusText,
+    '',
+    'Formula (paperback): Width = 0.125 + back + spine + front + 0.125 ; Height = trim height + 0.25',
+    'Formula (hardcover): Width = 2*wrap + 2*(trim width + 0.1969) + spine ; Height = (trim height + 0.2362) + 2*wrap',
+    'Spine = pages x coefficient' + (res.hc ? ' + 0.189 in (4.8 mm board allowance)' : ''),
+    '',
+    'Verify against the official KDP cover calculator before printing:',
+    'https://kdp.amazon.com/en_US/cover-templates'
+  ].join('\n');
+}
+function download(name, blob){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+function slug(res){ return 'kdp-'+(res.hc?'hardcover':'paperback')+'-'+f(res.trimW)+'x'+f(res.trimH)+'-'+res.pages+'pp'; }
+
+function copyText(txt, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg||'Copied to clipboard'); }, function(){ fallbackCopy(txt, okMsg); });
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg){
+  var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(okMsg||'Copied to clipboard'); }catch(e){ toast('Copy failed — select the text manually'); }
+  ta.remove();
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+  if(b) copyText(b.getAttribute('data-copy'), 'Value copied');
+});
+
+$('#copyAll').addEventListener('click', function(){ copyText(specLines(window.__res), 'All dimensions copied'); });
+$('#dlTxt').addEventListener('click', function(){
+  var res=window.__res; download(slug(res)+'.txt', new Blob([specLines(res)],{type:'text/plain;charset=utf-8'})); toast('TXT summary downloaded');
+});
+$('#dlSvg').addEventListener('click', function(){
+  var res=window.__res;
+  var labels = !$('#cleanTpl').checked;
+  var svg = buildSVG(res,{uid:'e', show:state.show, labels:labels});
+  download(slug(res)+'.svg', new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+svg],{type:'image/svg+xml;charset=utf-8'}));
+  toast(labels ? 'SVG template downloaded' : 'Clean SVG template downloaded');
+});
+$('#dlPng').addEventListener('click', function(){
+  var res=window.__res;
+  var labels = !$('#cleanTpl').checked;
+  var dpi = 200;
+  var w = Math.round(res.fullW*dpi), h = Math.round(res.fullH*dpi);
+  if(w>5200){ var k=5200/w; w=Math.round(w*k); h=Math.round(h*k); }
+  /* swap the physical inch dimensions for pixel dimensions so the browser
+     rasterises the vector at full target resolution, not at 96 dpi */
+  var svg = buildSVG(res,{uid:'n', show:state.show, labels:labels})
+              .replace(/width="[\d.]+in" height="[\d.]+in"/, 'width="'+w+'" height="'+h+'"');
+  var img = new Image();
+  var url = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  img.onload = function(){
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,0,0,w,h);
+    c.toBlob(function(b){
+      if(b){ download(slug(res)+'-'+dpi+'dpi.png', b); toast('PNG preview downloaded ('+w+'×'+h+' px) — screen preview, not print-ready'); }
+      else toast('PNG export failed in this browser');
+    },'image/png');
+  };
+  img.onerror = function(){ toast('PNG export failed in this browser'); };
+  img.src = url;
+});
+$('#dlPdf').addEventListener('click', function(){
+  var res = window.__res;
+  if(!window.jspdf || !window.jspdf.jsPDF){ toast('PDF library is still loading — try again in a moment'); return; }
+  var J = window.jspdf.jsPDF;
+  var W = res.fullW, H = res.fullH;
+  var doc = new J({unit:'in', format:[Math.min(W,H), Math.max(W,H)], orientation: W>=H?'landscape':'portrait', compress:true});
+  var labels = !$('#cleanTpl').checked;
+  var D = 0.012;
+  var wrap = res.hc ? HC.wrap : BLEED;
+  var backX = wrap, backW = res.backW, spineX = backX+backW, frontX = spineX+res.spine, frontW = res.frontW;
+  var topY = wrap, botY = wrap + res.panelH;
+  if(state.direction==='rtl'){ var mb = W-(backX+backW), mf = W-(frontX+frontW); var t=mb; backX=mf; frontX=t; }
+
+  /* pre-blended tints (avoids transparency operators → safer for print) */
+  var SPINE_TINT=[230,224,255], PANEL_TINT=[246,244,255], HINGE_TINT=[226,219,255];
+  doc.setFillColor(255,255,255); doc.rect(0,0,W,H,'F');
+  /* panels */
+  doc.setFillColor(PANEL_TINT[0],PANEL_TINT[1],PANEL_TINT[2]);
+  doc.rect(backX, topY, backW, res.panelH, 'F');
+  doc.rect(frontX, topY, frontW, res.panelH, 'F');
+  doc.setFillColor(SPINE_TINT[0],SPINE_TINT[1],SPINE_TINT[2]);
+  doc.rect(spineX, topY, res.spine, res.panelH, 'F');
+  /* bleed / wrap boundary (outer file edge) */
+  doc.setDrawColor(239,68,68); doc.setLineWidth(0.012); doc.setLineDashPattern([0.07,0.05],0);
+  doc.rect(0,0,W,H,'S');
+  /* trim / margin line */
+  doc.setDrawColor(37,99,235); doc.setLineDashPattern([],0); doc.setLineWidth(0.016);
+  doc.rect(wrap, wrap, W-2*wrap, H-2*wrap, 'S');
+  if(res.hc){
+    doc.setLineWidth(0.008); doc.setLineDashPattern([0.04,0.03],0);
+    doc.rect(backX+res.trimInsetX, topY+res.trimInsetY, res.pageW, res.pageH, 'S');
+    doc.rect(frontX+res.trimInsetX, topY+res.trimInsetY, res.pageW, res.pageH, 'S');
+    doc.setLineDashPattern([],0);
+    /* hinge */
+    doc.setFillColor(HINGE_TINT[0],HINGE_TINT[1],HINGE_TINT[2]);
+    doc.rect(spineX-HC.hinge, wrap, HC.hinge, H-2*wrap, 'F');
+    doc.rect(spineX+res.spine, wrap, HC.hinge, H-2*wrap, 'F');
+  }
+  /* spine folds */
+  doc.setDrawColor(109,74,255); doc.setLineWidth(0.012);
+  doc.line(spineX, 0, spineX, H); doc.line(spineX+res.spine, 0, spineX+res.spine, H);
+  /* safe */
+  if(state.show.safe){
+    doc.setDrawColor(22,163,74); doc.setLineWidth(0.012); doc.setLineDashPattern([0.08,0.06],0);
+    var sTop=topY+res.safeOuter, sBot=botY-res.safeOuter;
+    var sBL=backX+res.safeOuter, sBR=spineX-(res.hc?HC.hinge:BLEED);
+    var sFL=spineX+res.spine+(res.hc?HC.hinge:BLEED), sFR=frontX+frontW-res.safeOuter;
+    if(sBR>sBL) doc.rect(sBL, sTop, sBR-sBL, sBot-sTop, 'S');
+    if(sFR>sFL) doc.rect(sFL, sTop, sFR-sFL, sBot-sTop, 'S');
+    doc.setLineDashPattern([],0);
+  }
+  /* barcode */
+  if(state.show.barcode){
+    var bcY = H - res.bc.bottomFromEdge - BARCODE.h;
+    var bcX = state.direction==='rtl' ? (spineX+res.spine+res.bc.spineClear) : (spineX-res.bc.spineClear-BARCODE.w);
+    if(state.direction!=='rtl' && bcX < backX+0.1) bcX = backX+0.1;
+    if(state.direction==='rtl' && bcX+BARCODE.w > backX+backW-0.1) bcX = backX+backW-0.1-BARCODE.w;
+    if(bcY < wrap) bcY = wrap+0.05;
+    doc.setFillColor(241,245,249); doc.setDrawColor(148,163,184); doc.setLineWidth(0.012);
+    doc.rect(bcX, bcY, BARCODE.w, BARCODE.h, 'FD');
+  }
+  /* dimension lines (vector, drawn inside the canvas) */
+  var band = wrap;
+  var botDimY = H - band*0.60, rgtDimX = W - band*0.55;
+  var afs = Math.min(7, Math.max(5, band*10));
+  var PT = afs/72;
+  doc.setDrawColor(23,32,51); doc.setLineDashPattern([],0); doc.setLineWidth(0.008);
+  doc.line(0.03, botDimY, W-0.03, botDimY);
+  doc.triangle(0.03, botDimY, 0.03+PT*1.6, botDimY-PT*0.6, 0.03+PT*1.6, botDimY+PT*0.6, 'F');
+  doc.triangle(W-0.03, botDimY, W-0.03-PT*1.6, botDimY-PT*0.6, W-0.03-PT*1.6, botDimY+PT*0.6, 'F');
+  doc.line(rgtDimX, 0.03, rgtDimX, H-0.03);
+  doc.triangle(rgtDimX, 0.03, rgtDimX-PT*0.6, 0.03+PT*1.6, rgtDimX+PT*0.6, 0.03+PT*1.6, 'F');
+  doc.triangle(rgtDimX, H-0.03, rgtDimX-PT*0.6, H-0.03-PT*1.6, rgtDimX+PT*0.6, H-0.03-PT*1.6, 'F');
+  doc.line(spineX, topY+Math.min(0.16,H*0.022), spineX+res.spine, topY+Math.min(0.16,H*0.022));
+
+  if(labels){
+    /* dimension labels with a white knockout behind them */
+    doc.setFontSize(afs);
+    doc.setTextColor(23,32,51);
+    var lw = ('FULL WIDTH  '+f(W)+' '+U()).length*PT*0.60 + 0.10;
+    doc.setFillColor(255,255,255); doc.rect(W/2-lw/2, botDimY-PT*1.0, lw, PT*1.45, 'F');
+    doc.text('FULL WIDTH  '+f(W)+' '+U(), W/2, botDimY+PT*0.34, {align:'center'});
+
+    var lh = ('FULL HEIGHT  '+f(H)+' '+U()).length*PT*0.60 + 0.10;
+    doc.setFillColor(255,255,255);
+    doc.text('FULL HEIGHT  '+f(H)+' '+U(), rgtDimX+PT*1.0, H/2, {align:'center', angle:270});
+
+    if(res.spine>0.28){
+      doc.setFontSize(Math.max(5, Math.min(9, Math.round(res.spine*24))));
+      doc.setTextColor(109,74,255);
+      doc.text('SPINE '+f(res.spine)+' '+U(), spineX+res.spine/2, topY+Math.min(0.16,H*0.022)-0.035, {align:'center'});
+    }
+
+    /* panel names */
+    doc.setFontSize(Math.max(6, Math.min(14, Math.round(Math.min(backW,res.panelH)*7))));
+    doc.setTextColor(100,116,139);
+    doc.text('BACK COVER', backX+backW/2, topY+res.panelH/2, {align:'center'});
+    doc.text('FRONT COVER', frontX+frontW/2, topY+res.panelH/2, {align:'center'});
+
+    /* spec annotations in the outer band */
+    doc.setFontSize(Math.max(5, Math.min(7, band*11)));
+    doc.setTextColor(239,68,68);
+    doc.text('BLEED / WRAP '+f(res.bleedOrWrap)+' '+U(), band*0.55, band*0.80);
+    doc.setTextColor(37,99,235);
+    doc.text('TRIM / MARGIN LINE', wrap+0.06, wrap+0.10);
+    doc.setTextColor(109,74,255);
+    doc.text('SAFE '+f(res.safeOuter)+' '+U()+'   BARCODE '+f(BARCODE.w)+' x '+f(BARCODE.h)+' '+U()+'   GUTTER '+res.gutter.toFixed(3)+' in',
+             Math.min(W-2.6, wrap+0.06), H-band*0.30);
+  }
+  doc.save(slug(res)+'.pdf');
+  toast('PDF downloaded — single page at exactly '+f(W)+' × '+f(H)+' '+U());
+});
+
+/* print */
+$('#printBtn').addEventListener('click', function(){
+  var res = window.__res;
+  var rows = [
+    ['Binding format', res.hc?'Hardcover (case laminate)':'Paperback'],
+    ['Interior type', res.it.label],
+    ['Trim size', f(res.trimW)+' × '+f(res.trimH)+' '+U()],
+    ['Page count', res.pages+' pages'],
+    ['Spine width', fx(res.spine)],
+    ['Front / back cover', f(res.frontW)+' × '+f(res.panelH)+' '+U()],
+    ['Full cover width', fx(res.fullW)],
+    ['Full cover height', fx(res.fullH)],
+    [res.hc?'Case wrap':'Bleed (each edge)', fx(res.bleedOrWrap)],
+    ['Cover safe margin', fx(res.safeOuter)],
+    ['Hinge (each side)', res.hc?fx(HC.hinge):'n/a'],
+    ['Barcode keep-out', f(BARCODE.w)+' × '+f(BARCODE.h)+' '+U()],
+    ['Interior gutter', res.gutter.toFixed(3)+' in ('+(res.gutter*25.4).toFixed(1)+' mm)'],
+    ['Spine text', res.spineTextOK?'Permitted (80+ pages)':'Not permitted — under 80 pages'],
+    ['Status', res.statusText]
+  ];
+  $('#printSheet').innerHTML = '<h1>KDP Cover Studio — calculation summary</h1>'
+    + '<div style="font-size:11px;color:#666">'+nowStamp()+' · all values in '+U()+'</div>'
+    + '<table><tbody>'+rows.map(function(r){return '<tr><th style="width:38%">'+esc(r[0])+'</th><td class="mono">'+esc(r[1])+'</td></tr>';}).join('')+'</tbody></table>'
+    + (res.issues.length||res.warns.length ? '<p style="font-size:11px">'+res.issues.concat(res.warns).map(esc).join('<br>')+'</p>' : '')
+    + '<p style="font-size:10px;color:#888;margin-top:14px">Verify against the official KDP cover calculator: https://kdp.amazon.com/en_US/cover-templates — not affiliated with Amazon.com, Inc.</p>';
+  window.print();
+});
+
+/* =========================================================================
+   HISTORY
+   ========================================================================= */
+var HKEY = 'kdps_history_v1';
+function readHist(){ var raw=load(HKEY); if(!raw) return []; try{ var a=JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function writeHist(a){ return store(HKEY, JSON.stringify(a.slice(0,20))); }
+function renderHist(){
+  var a = readHist(), box = $('#histList');
+  if(!a.length){ box.innerHTML = '<div class="empty">No saved calculations yet. Configure a book in the console above and press <b>Save calculation</b>.</div>'; return; }
+  box.innerHTML = a.map(function(h){
+    return '<div class="hist">'
+      + '<div class="meta"><b>'+esc(h.title)+'</b>'
+      + '<div>'+esc(h.detail)+'</div>'
+      + '<div>Spine '+esc(h.spine)+' · Full '+esc(h.full)+' · '+esc(h.date)+'</div></div>'
+      + '<button class="btn btn-ghost btn-sm" data-open="'+h.id+'">Reopen</button>'
+      + '<button class="btn btn-ghost btn-sm" data-del="'+h.id+'" style="color:var(--bleed)">Delete</button></div>';
+  }).join('');
+}
+$('#saveBtn').addEventListener('click', function(){
+  var res = window.__res;
+  var a = readHist();
+  a.unshift({
+    id: Date.now(),
+    date: nowStamp(),
+    title: (res.hc?'Hardcover':'Paperback')+' · '+f(res.trimW)+' × '+f(res.trimH)+' '+U()+' · '+res.pages+' pp',
+    detail: res.it.label + ' · ' + (state.direction==='rtl'?'RTL':'LTR') + (state.trimId==='custom'?' · custom trim':''),
+    spine: fx(res.spine), full: f(res.fullW)+' × '+f(res.fullH)+' '+U(),
+    snap: JSON.parse(JSON.stringify({format:state.format,interior:state.interior,paper:state.paper,direction:state.direction,trimId:state.trimId,cw:state.cw,ch:state.ch,pages:state.pages}))
+  });
+  if(writeHist(a)) { renderHist(); toast('Calculation saved to this browser'); }
+  else toast('Could not save — storage is unavailable');
+});
+$('#histList').addEventListener('click', function(e){
+  var o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if(o){
+    var id = +o.getAttribute('data-open');
+    var a = readHist(); var item = null;
+    a.forEach(function(x){ if(x.id===id) item=x; });
+    if(item && item.snap){
+      Object.assign(state, item.snap);
+      $('#direction').value=state.direction; pg.value=state.pages; $('#cw').value=state.cw; $('#ch').value=state.ch;
+      $('#paper').value=state.paper;
+      syncFormatCards(); fillInteriors(); fillTrims(); $('#interior').value=state.interior; $('#trim').value=state.trimId;
+      $('#customWrap').style.display = state.trimId==='custom'?'grid':'none';
+      renderAll();
+      document.getElementById('calculator').scrollIntoView({behavior:'smooth'});
+      toast('Calculation reopened');
+    }
+  }
+  if(d){
+    var did = +d.getAttribute('data-del');
+    writeHist(readHist().filter(function(x){return x.id!==did;}));
+    renderHist(); toast('Deleted');
+  }
+});
+$('#clearHist').addEventListener('click', function(){ writeHist([]); renderHist(); toast('History cleared'); });
+
+/* =========================================================================
+   STATIC CONTENT
+   ========================================================================= */
+var SIZES = [
+  {id:'5x8', w:5, h:8, use:'Compact novels, poetry, short nonfiction and pocket guides.', fmts:['Paperback']},
+  {id:'5.5x8.5', w:5.5, h:8.5, use:'Standard trade fiction and most mass-market paperbacks.', fmts:['Paperback','Hardcover']},
+  {id:'6x9', w:6, h:9, use:'The KDP default: memoirs, business books, nonfiction, journals.', fmts:['Paperback','Hardcover']},
+  {id:'7x10', w:7, h:10, use:'Workbooks, manuals, textbooks and activity books.', fmts:['Paperback','Hardcover']},
+  {id:'8x10', w:8, h:10, use:'Art books, photo collections and portfolio showcases.', fmts:['Paperback']},
+  {id:'8.5x11', w:8.5, h:11, use:'Coloring books, planners, large-format workbooks and kids\' books.', fmts:['Paperback']},
+  {id:'8.25x8.25', w:8.25, h:8.25, use:'Square format for children\'s picture books and gift journals.', fmts:['Paperback']}
+];
+function renderSizes(){
+  $('#sizeGrid').innerHTML = SIZES.map(function(s){
+    var pb = true;
+    var hcOk = TRIM_HC.some(function(t){return Math.abs(t.w-s.w)<0.02 && Math.abs(t.h-s.h)<0.02;});
+    return '<div class="size-card" data-trim="'+s.id+'" role="button" tabindex="0">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'
+      + '<h3>'+s.w+'" × '+s.h+'"</h3><span class="chip">'+(s.w*s.h).toFixed(1)+' in²</span></div>'
+      + '<p class="use">'+esc(s.use)+'</p>'
+      + '<div class="chips"><span class="chip">Paperback</span>'
+      + (hcOk?'<span class="chip">Hardcover</span>':'<span class="chip n">No hardcover</span>')+'</div></div>';
+  }).join('');
+
+  /* true-scale comparison: every outline shares one px-per-inch factor */
+  var K = 12, GAP = 5, BASE = 172;
+  var svg = ['<svg viewBox="0 0 640 212" style="width:100%;height:auto" role="img" aria-label="Trim sizes drawn to relative scale">'];
+  var x = 16;
+  var order = SIZES.slice().sort(function(a,b){return a.h-b.h || a.w-b.w;});
+  var cols = ['#6D4AFF','#8B5CF6','#14B8A6','#2563EB','#F59E0B','#EF4444','#0EA5E9'];
+  order.forEach(function(s,i){
+    var w = s.w*K, h = s.h*K;
+    var y = BASE - h;
+    svg.push('<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+cols[i%7]+'" opacity=".10" stroke="'+cols[i%7]+'" stroke-width="1.6" rx="2"/>');
+    svg.push('<text x="'+(x+w/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="'+cols[i%7]+'">'+s.w+'×'+s.h+'</text>');
+    x += w + GAP;
+  });
+  svg.push('<line x1="8" y1="'+(BASE+1)+'" x2="632" y2="'+(BASE+1)+'" stroke="#94A3B8" stroke-width="1"/>');
+  svg.push('<text x="8" y="'+(BASE+22)+'" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#64748B">All seven trims drawn at the same scale, baseline aligned · '+K+' px = 1 inch</text>');
+  svg.push('</svg>');
+  $('#sizeCompare').innerHTML = svg.join('');
+}
+$('#sizeGrid').addEventListener('click', function(e){
+  var c = e.target.closest('[data-trim]'); if(!c) return;
+  var id = c.getAttribute('data-trim');
+  var exists = TRIM_PB.some(function(t){return t.id===id;});
+  if(!exists){ toast('That size is not in the preset list — pick Custom trim size instead'); return; }
+  if(state.format==='hc'){
+    var okHc = TRIM_HC.some(function(t){return t.id===id;});
+    if(!okHc){ state.format='pb'; syncFormatCards(); fillInteriors(); }
+  }
+  state.trimId=id; fillTrims(); renderAll();
+  document.getElementById('calculator').scrollIntoView({behavior:'smooth'});
+  toast('Loaded '+id.replace('x',' × ')+' into the calculator');
+});
+
+var GUIDES = [
+  {t:'What is bleed?', d:'Bleed is the extra canvas beyond the finished trim line. If your background or image reaches the edge of the cover, it must extend 0.125 in (3.2 mm) past the trim on the top, bottom and both outside edges — otherwise a white sliver shows after cutting. Bleed is never added between panels or at the spine; those edges are folds, not cuts.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="10" y="12" width="200" height="66" fill="#EF4444" opacity=".12"/><rect x="10" y="12" width="200" height="66" fill="none" stroke="#EF4444" stroke-width="1.4" stroke-dasharray="6 4"/><rect x="26" y="24" width="168" height="42" fill="none" stroke="#2563EB" stroke-width="1.6"/><text x="110" y="49" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#64748B">TRIM</text></svg>'},
+  {t:'What is spine width?', d:'The spine is the stack of printed pages seen edge-on. Its width is simply your page count multiplied by the thickness KDP assigns to each sheet of your chosen paper — 0.002252 in for white, 0.0025 in for cream, 0.002347 in for premium color. Hardcover adds 0.189 in of board allowance on top.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="14" y="14" width="86" height="62" fill="#6D4AFF" opacity=".07" stroke="#E2E8F0"/><rect x="120" y="14" width="86" height="62" fill="#6D4AFF" opacity=".10" stroke="#E2E8F0"/><rect x="100" y="14" width="20" height="62" fill="#6D4AFF" opacity=".45"/><text x="110" y="49" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#fff">SPINE</text><text x="57" y="86" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#64748B">BACK</text><text x="163" y="86" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#64748B">FRONT</text></svg>'},
+  {t:'What is the safe margin?', d:'The safe margin is the zone inside the trim line where text and logos are guaranteed to survive trimming and binding drift. Keep everything important at least 0.125 in inside the trim, and 0.0625 in away from each spine fold. This is a cover rule — it is not the same as your interior manuscript margins.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="16" y="12" width="188" height="60" fill="none" stroke="#2563EB" stroke-width="1.6"/><rect x="32" y="24" width="156" height="36" fill="none" stroke="#16A34A" stroke-width="1.5" stroke-dasharray="6 4"/><text x="110" y="46" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#16A34A">SAFE</text></svg>'},
+  {t:'What is the barcode area?', d:'A 2 × 1.2 in keep-out region on the back cover. If you let KDP generate the ISBN barcode, it is printed into a white box there and will cover anything you put underneath. Never place blurb, price or artwork inside it, and never invent a barcode yourself.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="16" y="12" width="188" height="60" fill="none" stroke="#2563EB" stroke-width="1.5"/><rect x="140" y="42" width="54" height="24" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/><g stroke="#94A3B8" stroke-width="1.6"><line x1="147" y1="47" x2="147" y2="61"/><line x1="152" y1="47" x2="152" y2="61"/><line x1="158" y1="47" x2="158" y2="61"/><line x1="164" y1="47" x2="164" y2="61"/><line x1="171" y1="47" x2="171" y2="61"/><line x1="178" y1="47" x2="178" y2="61"/><line x1="186" y1="47" x2="186" y2="61"/></g></svg>'},
+  {t:'Paperback vs hardcover covers', d:'A paperback is one flat sheet with 0.125 in of bleed. A hardcover is a case laminate: each board is the trim plus 0.197 in wide and 0.236 in tall, artwork wraps 15 mm around every edge and folds inside the case, a 10 mm hinge sits beside the spine, and the spine gains 0.189 in of board. The two formats never share formulas.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="10" y="18" width="92" height="54" fill="none" stroke="#EF4444" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="22" y="26" width="68" height="38" fill="none" stroke="#2563EB" stroke-width="1.4"/><text x="56" y="84" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#64748B">PAPERBACK</text><rect x="120" y="14" width="92" height="62" fill="none" stroke="#6D4AFF" stroke-width="1.4"/><rect x="132" y="22" width="68" height="46" fill="none" stroke="#2563EB" stroke-width="1.4"/><rect x="132" y="22" width="7" height="46" fill="#6D4AFF" opacity=".3"/><text x="166" y="84" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#64748B">HARDCOVER</text></svg>'},
+  {t:'Why page count changes the spine', d:'Every printed page adds paper. Ten more pages on white stock widen the spine by 0.0225 in — small, but enough to push a centred spine title off-axis if you recalculate with the wrong count. Always rebuild the cover after the final edit, using the page count of the exported interior PDF including blank pages.',
+   dia:'<svg viewBox="0 0 220 90"><g font-family="IBM Plex Mono,monospace" font-size="9" fill="#64748B"><text x="14" y="30">100 pp</text><rect x="70" y="21" width="22" height="10" fill="#6D4AFF" opacity=".55"/><text x="14" y="54">300 pp</text><rect x="70" y="45" width="67" height="10" fill="#6D4AFF" opacity=".55"/><text x="14" y="78">500 pp</text><rect x="70" y="69" width="112" height="10" fill="#6D4AFF" opacity=".55"/></g></svg>'},
+  {t:'Why use official KDP templates?', d:'Binding tolerance means your spine can shift up to 0.0625 in in either direction, and trimming has its own variance. An official template puts every fold, trim and barcode line exactly where KDP\'s machinery expects it — guessing from a blog post is how covers get rejected or printed off-centre.',
+   dia:'<svg viewBox="0 0 220 90"><rect x="20" y="14" width="180" height="60" fill="none" stroke="#2563EB" stroke-width="1.5"/><line x1="20" y1="8" x2="200" y2="8" stroke="#94A3B8"/><line x1="20" y1="4" x2="20" y2="12" stroke="#94A3B8"/><line x1="200" y1="4" x2="200" y2="12" stroke="#94A3B8"/><text x="110" y="47" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#64748B">OFFICIAL TEMPLATE</text></svg>'},
+  {t:'What resolution should cover art be?', d:'Build at 300 DPI at final size. A 6 × 9 in paperback with bleed needs a 12.926 × 9.25 in file, which is roughly 3878 × 2775 px at 300 DPI. KDP rejects covers below 300 DPI, so scale artwork up rather than interpolating a small image, and flatten all transparency before export.',
+   dia:'<svg viewBox="0 0 220 90"><defs><pattern id="pxg" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#6D4AFF" opacity=".35"/><rect x="4" y="4" width="4" height="4" fill="#6D4AFF" opacity=".35"/></pattern></defs><rect x="20" y="14" width="180" height="60" fill="url(#pxg)" stroke="#2563EB" stroke-width="1.5"/><text x="110" y="47" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#172033">300 DPI</text></svg>'}
+];
+function renderGuides(){
+  $('#guideGrid').innerHTML = GUIDES.map(function(g){
+    return '<article class="g-card"><div class="dia">'+g.dia+'</div><h3>'+esc(g.t)+'</h3><p>'+g.d+'</p></article>';
+  }).join('');
+}
+
+var FAQ = [
+  ['How is KDP paperback spine width calculated?','Spine width = page count × paper thickness per page. KDP publishes 0.002252 in for black &amp; white on white paper, 0.0025 in for black &amp; white on cream, 0.002252 in for standard color and 0.002347 in for premium color. A 6 × 9 in paperback at 300 pages on white paper gives 300 × 0.002252 = 0.676 in, and a full cover of 0.125 + 6 + 0.676 + 6 + 0.125 = 12.926 in × 9.25 in.'],
+  ['How much bleed does a KDP cover need?','Paperback covers need 0.125 in (3.2 mm) of bleed on the top, bottom and both outside edges — 0.25 in added to each overall dimension. Bleed is never applied at the spine or between panels, because those are fold lines. Hardcover replaces bleed with a 15 mm (0.591 in) case wrap on all four edges.'],
+  ['When can I put text on the spine?','KDP only prints spine text on books with more than 79 pages, and the text must sit at least 0.0625 in (1.6 mm) from each spine edge to survive binding variance. Below 80 pages the spine should carry only colour or pattern.'],
+  ['What page counts and trim sizes does KDP hardcover support?','Hardcover is case-laminate only — no dust jacket — in five trim sizes: 5.5 × 8.5, 6 × 9, 6.14 × 9.21, 7 × 10 and 8.25 × 11 inches, with 75 to 550 pages. Standard color is not offered for hardcover interiors; black &amp; white on white or cream, and premium color, are.'],
+  ['Are these calculations officially verified?','The paperback formulas follow KDP\'s published "Create a Paperback Cover" help page. The hardcover geometry is built from KDP\'s published wrap (15 mm), hinge (10 mm), board overhang (5 × 6 mm) and spine allowance (4.8 mm) figures — it should be confirmed against KDP\'s own cover calculator before you print. We label estimates rather than presenting them as verified.'],
+  ['Does the paper type really change the cover size?','Yes. Cream is about 11 % thicker than white, so the same 300-page book has a 0.75 in spine on cream versus 0.676 in on white. The cover file must be rebuilt when you change paper — one file will not fit both.'],
+  ['Do blank pages count toward the spine?','Yes. Every printed sheet adds thickness, including blank pages, the copyright page and end matter. Use the page count of the final exported interior PDF, not a word-count estimate.'],
+  ['What resolution and file type does KDP accept?','Covers must be a single PDF at 300 DPI with flattened transparency, embedded fonts and no crop marks or template text left in the artwork. Our PDF export gives you the exact full-cover page size for use as a guide layer — delete the guides before uploading.']
+];
+function renderFaq(){
+  $('#faqList').innerHTML = FAQ.map(function(q,i){
+    return '<div class="q"><button type="button" aria-expanded="false"><span>'+q[0]+'</span><span class="pm">+</span></button>'
+      + '<div class="a"><p>'+q[1]+'</p></div></div>';
+  }).join('');
+}
+$('#faqList').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  var q = b.parentElement, a = $('.a', q), open = q.classList.toggle('open');
+  b.setAttribute('aria-expanded', open?'true':'false');
+  a.style.maxHeight = open ? a.scrollHeight+'px' : '0px';
+});
+
+/* =========================================================================
+   CHROME
+   ========================================================================= */
+$('#themeBtn').addEventListener('click', function(){
+  var dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+  store('kdps_theme', dark?'light':'dark');
+  $('#themeIcon').innerHTML = dark
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+});
+$('#burger').addEventListener('click', function(){
+  var m = $('#mobileMenu'), open = m.classList.toggle('open');
+  this.setAttribute('aria-expanded', open?'true':'false');
+});
+$('#mobileMenu').addEventListener('click', function(e){ if(e.target.tagName==='A'){ this.classList.remove('open'); } });
+window.addEventListener('scroll', function(){ $('#top').classList.toggle('show', window.scrollY>600); }, {passive:true});
+$('#top').addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+/* reveal on scroll */
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  },{threshold:.08, rootMargin:'0px 0px -40px 0px'});
+  $$('.reveal').forEach(function(el){ io.observe(el); });
+}else{ $$('.reveal').forEach(function(el){ el.classList.add('in'); }); }
+
+/* =========================================================================
+   BOOT
+   ========================================================================= */
+$('#yr').textContent = new Date().getFullYear();
+var savedTheme = load('kdps_theme');
+if(savedTheme){ document.documentElement.setAttribute('data-theme', savedTheme); }
+else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){ document.documentElement.setAttribute('data-theme','dark'); }
+
+syncFormatCards();
+fillInteriors();
+fillTrims();
+syncToggles();
+renderSizes();
+renderGuides();
+renderFaq();
+renderHist();
+renderAll();
+
+/* re-render preview once webfonts settle so labels measure correctly */
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ renderPreview(window.__res); }); }
+
+})();
+</script>
+</body>
+</html>
